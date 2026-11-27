@@ -1,0 +1,59 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--color-scheme-foreground, #fff4f6);
+  border-radius: 32px;
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.addButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.status {
+  margin: 0;
+  font-size: 14px;
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Десктоп: фіксована висота блоку, скрол лише всередині списку */
+@media screen and (min-width: 1024px) {
+  .list {
+    height: 100%;
+  }
+
+  .items {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
