@@ -10,10 +10,10 @@ export interface LoginRequest {
 }
 
 export interface UpdateMeRequest {
-  name: string;
-  email: string;
-  dueDate: string;
-  babyGender: "girl" | "boy";
+  name?: string;
+  email?: string;
+  dueDate?: string;
+  babyGender?: "girl" | "boy" | "unknown";
 }
 
 export interface CreateTaskRequest {
@@ -52,4 +52,13 @@ export interface UpdateDiaryEntryRequest {
 export interface GetEmotionsParams {
   page?: number;
   limit?: number;
+}
+
+export interface User {
+  _id: string;
+  name: string;
+  email: string;
+  avatarUrl: string;
+  dueDate: string;
+  babyGender: "girl" | "boy" | "unknown";
 }
