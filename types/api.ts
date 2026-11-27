@@ -13,7 +13,7 @@ export interface UpdateMeRequest {
   name?: string;
   email?: string;
   dueDate?: string;
-  babyGender?: "girl" | "boy" | "unknown";
+  babyGender?: "girl" | "boy" | "unknown" | "";
 }
 
 export interface CreateTaskRequest {
