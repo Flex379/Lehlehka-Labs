@@ -5,7 +5,10 @@ import GreetingBlock from "@/components/Journey/GreetingBlock";
 import DiaryList from "@/components/DiaryList/DiaryList";
 import DiaryEntryDetails from "@/components/DiaryEntryDetails/DiaryEntryDetails";
 import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
-import { useDiaryEntries } from "@/components/DiaryList/useDiaryEntries";
+import {
+  useDeleteDiaryEntry,
+  useDiaryEntries,
+} from "@/components/DiaryList/useDiaryEntries";
 import type { DiaryEntry } from "@/types/diary";
 import styles from "./page.module.css";
 
@@ -18,6 +21,14 @@ export default function DiaryPage() {
   const selectedEntry =
     entries.find((entry) => entry._id === selectedId) ?? entries[0] ?? null;
 
+  const deleteMutation = useDeleteDiaryEntry();
+  const handleDelete = (entry: DiaryEntry) => {
+    if (!window.confirm("Видалити запис?")) return;
+    deleteMutation.mutate(entry._id, {
+      onSuccess: () => setSelectedId(null),
+    });
+  };
+
   return (
     <main className={styles.page}>
       <GreetingBlock />
@@ -29,7 +40,11 @@ export default function DiaryPage() {
 
         {!isLoading && !isError && (
           <div className={styles.detailsColumn}>
-            <DiaryEntryDetails entry={selectedEntry} onEdit={setEditingEntry} />
+            <DiaryEntryDetails
+              entry={selectedEntry}
+              onEdit={setEditingEntry}
+              onDelete={handleDelete}
+            />
           </div>
         )}
       </div>
