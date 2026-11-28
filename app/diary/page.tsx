@@ -15,7 +15,6 @@ export default function DiaryPage() {
   const [editingEntry, setEditingEntry] = useState<DiaryEntry | null>(null);
 
   const entries = data?.diaryNotes ?? [];
-  // Поки нічого не вибрано, на десктопі показуємо перший запис.
   const selectedEntry =
     entries.find((entry) => entry._id === selectedId) ?? entries[0] ?? null;
 
@@ -30,10 +29,7 @@ export default function DiaryPage() {
 
         {!isLoading && !isError && (
           <div className={styles.detailsColumn}>
-            <DiaryEntryDetails
-              entry={selectedEntry}
-              onEdit={setEditingEntry}
-            />
+            <DiaryEntryDetails entry={selectedEntry} onEdit={setEditingEntry} />
           </div>
         )}
       </div>

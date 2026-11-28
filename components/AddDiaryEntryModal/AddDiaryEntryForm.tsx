@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import * as Yup from "yup";
 import { useQuery } from "@tanstack/react-query";
@@ -46,10 +46,28 @@ export default function AddDiaryEntryForm({
 }: AddDiaryEntryFormProps) {
   const id = useId();
   const [isEmotionMenuOpen, setIsEmotionMenuOpen] = useState(false);
+  const emotionDropdownRef = useRef<HTMLDivElement>(null);
   const titleId = `${id}-title`;
   const emotionsId = `${id}-emotions`;
   const emotionMenuId = `${id}-emotion-menu`;
   const descriptionId = `${id}-description`;
+
+  useEffect(() => {
+    if (!isEmotionMenuOpen) return;
+
+    const handleOutsidePointerDown = (event: PointerEvent) => {
+      if (
+        emotionDropdownRef.current &&
+        !emotionDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsEmotionMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+    return () =>
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+  }, [isEmotionMenuOpen]);
 
   const emotionsQuery = useQuery({
     queryKey: ["diary", "emotions"],
@@ -89,7 +107,6 @@ export default function AddDiaryEntryForm({
             description: values.description.trim(),
           });
         } catch {
-          // The modal displays the request error through a toast.
         } finally {
           setSubmitting(false);
         }
@@ -127,7 +144,7 @@ export default function AddDiaryEntryForm({
 
             <fieldset className={styles.fieldset}>
               <legend id={emotionsId}>Категорії</legend>
-              <div className={styles.dropdown}>
+              <div className={styles.dropdown} ref={emotionDropdownRef}>
                 <button
                   type="button"
                   className={styles.dropdownButton}
