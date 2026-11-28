@@ -4,25 +4,31 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import DiaryEntryDetails from "@/components/DiaryEntryDetails/DiaryEntryDetails";
 import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
+import ConfirmationModal from "@/components/ConfirmationModal/ConfirmationModal";
 import {
   useDeleteDiaryEntry,
   useDiaryEntries,
 } from "@/components/DiaryList/useDiaryEntries";
 import type { DiaryEntry } from "@/types/diary";
 import styles from "./page.module.css";
-import { Router } from "next/router";
 
 export default function DiaryEntryPage() {
   const { entryId } = useParams<{ entryId: string }>();
   const { data, isLoading, isError } = useDiaryEntries();
   const [editingEntry, setEditingEntry] = useState<DiaryEntry | null>(null);
+  const [deletingEntry, setDeletingEntry] = useState<DiaryEntry | null>(null);
   const router = useRouter();
 
   const deleteMutation = useDeleteDiaryEntry();
-  const handleDelete = (entry: DiaryEntry) => {
-    if (!window.confirm("Видалити запис?")) return;
-    deleteMutation.mutate(entry._id, {
-      onSuccess: () => router.push("/diary"),
+
+  const handleConfirmDelete = () => {
+    if (!deletingEntry || deleteMutation.isPending) return;
+
+    deleteMutation.mutate(deletingEntry._id, {
+      onSuccess: () => {
+        setDeletingEntry(null);
+        router.push("/diary");
+      },
     });
   };
   const entry = data?.diaryNotes.find((item) => item._id === entryId);
@@ -39,7 +45,7 @@ export default function DiaryEntryPage() {
         <DiaryEntryDetails
           entry={entry}
           onEdit={setEditingEntry}
-          onDelete={handleDelete}
+          onDelete={setDeletingEntry}
         />
       )}
 
@@ -47,6 +53,16 @@ export default function DiaryEntryPage() {
         <AddDiaryEntryModal
           initialEntry={editingEntry}
           onClose={() => setEditingEntry(null)}
+        />
+      )}
+
+      {deletingEntry && (
+        <ConfirmationModal
+          title={`Видалити запис «${deletingEntry.title}»?`}
+          confirmButtonText="Видалити"
+          cancelButtonText="Скасувати"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeletingEntry(null)}
         />
       )}
     </main>
