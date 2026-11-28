@@ -18,6 +18,14 @@
   gap: 32px;
 }
 
+.imagePanel {
+  display: none;
+}
+
+.onboardingImage {
+  object-fit: cover;
+}
+
 .logo {
   width: 105px;
   height: 45px;
@@ -276,16 +284,36 @@
 
 @media (min-width: 1024px) {
   .page {
-    padding: 64px 40px;
+    justify-content: stretch;
+    align-items: stretch;
+    padding: 0;
   }
 
   .card {
-    max-width: 480px;
-    padding: 48px;
+    flex: 1;
+    width: 50%;
+    max-width: none;
+    padding: 48px 64px;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .title {
-    font-size: 40px;
+    max-width: 592px;
+    font-size: 48px;
+  }
+
+  .form {
+    max-width: 592px;
+  }
+
+  .imagePanel {
+    display: block;
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+    overflow: hidden;
   }
 }
 

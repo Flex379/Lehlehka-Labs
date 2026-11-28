@@ -1,5 +1,5 @@
 import OnboardingForm from "@/components/OnboardingForm/OnboardingForm";
 
-export function page() {
+export default function ProfileEditPage() {
   return <OnboardingForm />;
 }

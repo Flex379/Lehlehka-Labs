@@ -118,6 +118,7 @@ export default function OnboardingForm() {
           width={105}
           height={45}
         />
+
         <h1 className={css.title}>Давайте познайомимось ближче</h1>
 
         <Formik
@@ -148,6 +149,7 @@ export default function OnboardingForm() {
                         width={164}
                         height={164}
                         className={css.avatarImage}
+                        unoptimized
                       />
                     ) : (
                       <svg
@@ -215,6 +217,17 @@ export default function OnboardingForm() {
             );
           }}
         </Formik>
+      </div>
+
+      <div className={css.imagePanel}>
+        <Image
+          src="/onbordingimg.png"
+          alt="Ілюстрація паростка"
+          fill
+          priority
+          sizes="50vw"
+          className={css.onboardingImage}
+        />
       </div>
     </section>
   );
