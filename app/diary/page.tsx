@@ -11,24 +11,34 @@ import {
 } from "@/components/DiaryList/useDiaryEntries";
 import type { DiaryEntry } from "@/types/diary";
 import styles from "./page.module.css";
+import ConfirmationModal from "@/components/ConfirmationModal/ConfirmationModal";
 
 export default function DiaryPage() {
   const { data, isLoading, isError } = useDiaryEntries();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingEntry, setEditingEntry] = useState<DiaryEntry | null>(null);
+  const [deletingEntry, setDeletingEntry] = useState<DiaryEntry | null>(null);
 
   const entries = data?.diaryNotes ?? [];
   const selectedEntry =
     entries.find((entry) => entry._id === selectedId) ?? entries[0] ?? null;
 
   const deleteMutation = useDeleteDiaryEntry();
+
   const handleDelete = (entry: DiaryEntry) => {
-    if (!window.confirm("Видалити запис?")) return;
-    deleteMutation.mutate(entry._id, {
-      onSuccess: () => setSelectedId(null),
-    });
+    setDeletingEntry(entry);
   };
 
+  const handleConfirmDelete = () => {
+    if (!deletingEntry || deleteMutation.isPending) return;
+
+    deleteMutation.mutate(deletingEntry._id, {
+      onSuccess: () => {
+        setDeletingEntry(null);
+        setSelectedId(null);
+      },
+    });
+  };
   return (
     <main className={styles.page}>
       <GreetingBlock />
@@ -53,6 +63,15 @@ export default function DiaryPage() {
         <AddDiaryEntryModal
           initialEntry={editingEntry}
           onClose={() => setEditingEntry(null)}
+        />
+      )}
+      {deletingEntry && (
+        <ConfirmationModal
+          title={`Видалити запис «${deletingEntry.title}»?`}
+          confirmButtonText="Видалити"
+          cancelButtonText="Скасувати"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeletingEntry(null)}
         />
       )}
     </main>
