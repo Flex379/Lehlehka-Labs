@@ -101,10 +101,17 @@ export default function JourneyDetails({ weekNumber }: JourneyDetailsProps) {
 }
 
 function BabyContent({ data }: { data: BabyWeekResponse }) {
-  const analogy = data.analogy
+  const rawAnalogy = data.analogy?.trim() ?? "";
+  const isAnalogyMissing = rawAnalogy === "Наразі аналогія відсутня";
+  const analogy = rawAnalogy
     .replace(/^Ваш малюк зараз .*?\sз\s+/i, "")
     .trim();
-  const imageCaption = `Ваш малюк зараз розміром з ${analogy}`;
+  const imageCaption = isAnalogyMissing
+    ? rawAnalogy
+    : `Ваш малюк зараз розміром з ${analogy}`;
+  const imageAlt = isAnalogyMissing
+    ? "Ілюстрація малюка"
+    : `Ілюстрація малюка: ${analogy}`;
 
   return (
     <article className={styles.babyCard}>
@@ -113,9 +120,9 @@ function BabyContent({ data }: { data: BabyWeekResponse }) {
           {data.image && (
             <Image
               src={data.image}
-              alt={`Ілюстрація малюка: ${analogy}`}
+              alt={imageAlt}
               fill
-              sizes="(max-width: 1023px) 100vw, 50vw"
+              sizes="(max-width: 1439px) 100vw, 50vw"
               className={styles.babyImage}
               priority
             />
@@ -132,17 +139,17 @@ function BabyContent({ data }: { data: BabyWeekResponse }) {
         </div>
         {data.interestingFact && (
           <aside className={styles.factCard}>
-            <svg
-              className={styles.factIcon}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <use href="/icons-sprite.svg#icon-star-shine" />
-            </svg>
-            <div>
+            <div className={styles.factHeader}>
+              <svg
+                className={styles.factIcon}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <use href="/icons-sprite.svg#icon-star-shine" />
+              </svg>
               <h2>Цікавий факт тижня</h2>
-              <p>{data.interestingFact}</p>
             </div>
+            <p>{data.interestingFact}</p>
           </aside>
         )}
       </div>
