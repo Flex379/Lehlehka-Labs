@@ -29,19 +29,30 @@
 }
 
 .checkbox {
+  appearance: none;
   flex-shrink: 0;
   width: 18px;
   height: 18px;
   margin: 3px 0 0;
-  accent-color: var(--color-scheme-accent);
-  cursor: pointer;
-}
-
-.checkbox:not(:checked) {
-  appearance: none;
+  padding: 0;
   border: 1px solid var(--opacity-transparent);
   border-radius: 4px;
   background: var(--opacity-neutral-darkest-5);
+  cursor: pointer;
+}
+
+.checkbox:checked {
+  /* Figma: a 20px asset centered on the 18px checkbox slot. */
+  width: 20px;
+  height: 20px;
+  margin: 2px -1px -1px;
+  border: 0;
+  background: url('/task-checkbox-checked.svg') center / 20px 20px no-repeat;
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid var(--color-neutral-darkest);
+  outline-offset: 2px;
 }
 
 .checkbox:disabled {
