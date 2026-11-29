@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { Swiper as SwiperInstance } from "swiper";
+import { FreeMode, Mousewheel } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
 import styles from "./WeekSelector.module.css";
 
 interface WeekSelectorProps {
@@ -14,61 +18,52 @@ export default function WeekSelector({
   selectedWeek,
   onSelectWeek,
 }: WeekSelectorProps) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const selectedRef = useRef<HTMLButtonElement>(null);
+  const swiperRef = useRef<SwiperInstance | null>(null);
 
   useEffect(() => {
-    const scrollSelectedIntoView = () => {
-      const scroller = scrollerRef.current;
-      const selected = selectedRef.current;
-
-      if (!scroller || !selected) {
-        return;
-      }
-
-      const scrollerRect = scroller.getBoundingClientRect();
-      const selectedRect = selected.getBoundingClientRect();
-      const offset =
-        selectedRect.left +
-        selectedRect.width / 2 -
-        scrollerRect.left -
-        scroller.clientWidth / 2;
-
-      scroller.scrollTo({
-        left: scroller.scrollLeft + offset,
-        behavior: "smooth",
-      });
-    };
-
-    const scroller = scrollerRef.current;
-    const resizeObserver = new ResizeObserver(scrollSelectedIntoView);
-
-    scrollSelectedIntoView();
-    if (scroller) {
-      resizeObserver.observe(scroller);
-    }
-
-    return () => resizeObserver.disconnect();
+    swiperRef.current?.slideTo(selectedWeek - 1, 300);
   }, [selectedWeek]);
 
   return (
     <section className={styles.selector} aria-label="Вибір тижня вагітності">
-      <div className={styles.scroller} ref={scrollerRef}>
-        <div className={styles.weeks}>
-          {Array.from({ length: 42 }, (_, index) => {
-            const week = index + 1;
-            const isCurrent = week === currentWeek;
-            const isSelected = week === selectedWeek;
-            const isFuture = week > currentWeek;
+      <Swiper
+        className={styles.slider}
+        modules={[FreeMode, Mousewheel]}
+        slidesPerView="auto"
+        spaceBetween={16}
+        centeredSlides
+        centeredSlidesBounds
+        freeMode
+        mousewheel={{ forceToAxis: true, releaseOnEdges: true }}
+        grabCursor
+        touchEventsTarget="container"
+        focusableElements="input, select, option, textarea, video, label"
+        touchStartPreventDefault={false}
+        watchOverflow
+        resistanceRatio={0.5}
+        initialSlide={selectedWeek - 1}
+        onSwiper={(swiper) => {
+          swiperRef.current = swiper;
+          swiper.slideTo(selectedWeek - 1, 0);
+        }}
+      >
+        {Array.from({ length: 42 }, (_, index) => {
+          const week = index + 1;
+          const isCurrent = week === currentWeek;
+          const isSelected = week === selectedWeek;
+          const isFuture = week > currentWeek;
 
-            return (
+          return (
+            <SwiperSlide
+              key={week}
+              className={[styles.slide, isFuture && styles.futureSlide]
+                .filter(Boolean)
+                .join(" ")}
+            >
               <button
-                key={week}
-                ref={isSelected ? selectedRef : undefined}
                 type="button"
                 className={[
                   styles.week,
-                  isCurrent && styles.current,
                   isSelected && styles.selected,
                   isFuture && styles.future,
                 ]
@@ -77,15 +72,19 @@ export default function WeekSelector({
                 aria-label={`${week}-й тиждень${isCurrent ? ", поточний" : ""}`}
                 aria-current={isSelected ? "step" : undefined}
                 disabled={isFuture}
-                onClick={() => onSelectWeek(week)}
+                onClick={(event) => {
+                  if (!event.defaultPrevented) {
+                    onSelectWeek(week);
+                  }
+                }}
               >
                 <span className={styles.number}>{week}</span>
                 <span className={styles.caption}>Тиждень</span>
               </button>
-            );
-          })}
-        </div>
-      </div>
+            </SwiperSlide>
+          );
+        })}
+      </Swiper>
     </section>
   );
 }
