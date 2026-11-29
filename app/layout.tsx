@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Comfortaa } from "next/font/google";
 import "./globals.css";
 import "modern-normalize/modern-normalize.css";
 import { Toaster } from "react-hot-toast";
@@ -32,11 +31,21 @@ const lato = localFont({
   display: "swap",
 });
 
-const comfortaa = Comfortaa({
-  weight: ["400", "700"],
+const comfortaa = localFont({
+  src: [
+    {
+      path: "../fonts/Comfortaa-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Comfortaa-Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+  ],
   variable: "--font-comfortaa-source",
   display: "swap",
-  subsets: ["latin", "cyrillic"],
 });
 
 interface LayoutProps {
