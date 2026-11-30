@@ -1,4 +1,5 @@
 "use client";
+
 import css from "./Layout.module.css";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
@@ -21,8 +22,11 @@ const Layout = ({ children }: LayoutProps) => {
   }
 
   const isAuthPage = pathname.startsWith("/auth");
+  const isOnboardingPage = pathname === "/profile/edit";
 
-  if (isAuthPage) return children;
+  if (isAuthPage || isOnboardingPage) {
+    return children;
+  }
 
   return (
     <div className={css.layout}>
