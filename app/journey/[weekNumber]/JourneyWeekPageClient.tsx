@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
-import GreetingBlock from "@/components/Journey/GreetingBlock";
+import GreetingBlock from "@/components/GreetingBlock/GreetingBlock";
 import JourneyDetails from "@/components/Journey/JourneyDetails";
 import WeekSelector from "@/components/Journey/WeekSelector";
 import { getGreeting } from "@/lib/api/clientApi";
-import { journeyQueryKeys } from "@/lib/queries/journey";
+import { journeyQueryKeys, journeyQueryOptions } from "@/lib/queries/journey";
+import { useAuthStore } from "@/lib/store/authStore";
 import type { WeekGreetingResponse } from "@/types/api";
 import styles from "./JourneyWeekPage.module.css";
 
@@ -21,7 +22,9 @@ export default function JourneyWeekPageClient({
   weekNumber,
 }: JourneyWeekPageClientProps) {
   const router = useRouter();
+  const user = useAuthStore((state) => state.user);
   const greetingQuery = useQuery<WeekGreetingResponse>({
+    ...journeyQueryOptions,
     queryKey: journeyQueryKeys.greeting,
     queryFn: getGreeting,
   });
@@ -81,7 +84,7 @@ export default function JourneyWeekPageClient({
 
   return (
     <main className={styles.page}>
-      <GreetingBlock />
+      <GreetingBlock greeting={user ? `Вітаємо, ${user.name}!` : "Вітаємо!"} />
       <WeekSelector
         currentWeek={greetingQuery.data.curWeekToPregnant}
         selectedWeek={weekNumber}

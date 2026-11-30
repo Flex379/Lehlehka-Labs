@@ -5,6 +5,7 @@ import { useFormik } from "formik";
 
 import { updateMe } from "@/lib/api/clientApi";
 import { CURRENT_USER_QUERY_KEY } from "@/lib/hooks/useCurrentUser";
+import { journeyQueryKeys } from "@/lib/queries/journey";
 
 import type { UpdateMeRequest, User } from "@/types/api";
 
@@ -37,6 +38,9 @@ export default function ProfileEditForm({ user }: ProfileEditFormProps) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: CURRENT_USER_QUERY_KEY,
+      });
+      await queryClient.invalidateQueries({
+        queryKey: journeyQueryKeys.greeting,
       });
     },
   });

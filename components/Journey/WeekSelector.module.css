@@ -80,7 +80,7 @@
   }
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1024px) {
   .week {
     height: 101px;
   }

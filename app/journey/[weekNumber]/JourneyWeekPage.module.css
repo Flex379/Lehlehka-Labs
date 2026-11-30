@@ -44,3 +44,9 @@
     padding-left: 32px;
   }
 }
+
+@media (min-width: 1024px) {
+  .page {
+    width: 100%;
+  }
+}

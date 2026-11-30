@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getBabyWeek, getMomWeek } from "@/lib/api/clientApi";
-import { journeyQueryKeys } from "@/lib/queries/journey";
+import { journeyQueryKeys, journeyQueryOptions } from "@/lib/queries/journey";
 import TasksReminderCard from "@/components/TasksReminderCard/TasksReminderCard";
 import type { BabyWeekResponse, MomWeekResponse } from "@/types/api";
 import styles from "./JourneyDetails.module.css";
@@ -18,11 +18,13 @@ interface JourneyDetailsProps {
 export default function JourneyDetails({ weekNumber }: JourneyDetailsProps) {
   const [activeTab, setActiveTab] = useState<JourneyTab>("baby");
   const babyQuery = useQuery<BabyWeekResponse>({
+    ...journeyQueryOptions,
     queryKey: journeyQueryKeys.babyWeek(weekNumber),
     queryFn: () => getBabyWeek(weekNumber),
     enabled: activeTab === "baby",
   });
   const momQuery = useQuery<MomWeekResponse>({
+    ...journeyQueryOptions,
     queryKey: journeyQueryKeys.momWeek(weekNumber),
     queryFn: () => getMomWeek(weekNumber),
     enabled: activeTab === "mom",
@@ -122,7 +124,7 @@ function BabyContent({ data }: { data: BabyWeekResponse }) {
               src={data.image}
               alt={imageAlt}
               fill
-              sizes="(max-width: 1439px) 100vw, 50vw"
+              sizes="(max-width: 1023px) 100vw, 50vw"
               className={styles.babyImage}
               priority
             />

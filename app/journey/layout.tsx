@@ -1,5 +1,4 @@
-import { dehydrate } from "@tanstack/react-query";
-import JourneyQueryProvider from "@/components/Journey/JourneyQueryProvider";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getGreeting } from "@/lib/api/serverApi";
 import {
   createJourneyQueryClient,
@@ -19,8 +18,8 @@ export default async function JourneyLayout({
   });
 
   return (
-    <JourneyQueryProvider state={dehydrate(queryClient)}>
+    <HydrationBoundary state={dehydrate(queryClient)}>
       {children}
-    </JourneyQueryProvider>
+    </HydrationBoundary>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import GreetingBlock from "@/components/Journey/GreetingBlock";
+import GreetingBlock from "@/components/GreetingBlock/GreetingBlock";
 import DiaryList from "@/components/DiaryList/DiaryList";
 import DiaryEntryDetails from "@/components/DiaryEntryDetails/DiaryEntryDetails";
 import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
@@ -12,8 +12,10 @@ import {
 import type { DiaryEntry } from "@/types/diary";
 import styles from "./page.module.css";
 import ConfirmationModal from "@/components/ConfirmationModal/ConfirmationModal";
+import { useAuthStore } from "@/lib/store/authStore";
 
 export default function DiaryPage() {
+  const user = useAuthStore((state) => state.user);
   const { data, isLoading, isError } = useDiaryEntries();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingEntry, setEditingEntry] = useState<DiaryEntry | null>(null);
@@ -41,7 +43,7 @@ export default function DiaryPage() {
   };
   return (
     <main className={styles.page}>
-      <GreetingBlock />
+      <GreetingBlock greeting={user ? `Вітаємо, ${user.name}!` : "Вітаємо!"} />
 
       <div className={styles.content}>
         <div className={styles.listColumn}>
