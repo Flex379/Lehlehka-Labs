@@ -1,0 +1,53 @@
+.dashboard {
+  width: 100%;
+  max-width: 1128px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+  color: var(--color-scheme-text);
+}
+
+.columns {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.leftColumn,
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.leftColumn {
+  gap: 24px;
+}
+
+.rightColumn {
+  gap: 32px;
+}
+
+@media screen and (min-width: 768px) {
+  .dashboard {
+    padding: 24px 32px 32px;
+  }
+
+  .columns {
+    gap: 32px;
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  .dashboard {
+    padding-top: 16px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .leftColumn > :first-child {
+    margin-bottom: 8px;
+  }
+}

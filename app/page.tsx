@@ -1,10 +1,5 @@
-import styles from "./page.module.css";
+import Dashboard from "@/components/Dashboard/Dashboard";
 
 export default function Home() {
-  return (
-    <div>
-      ааріа аіщаошіоа
-      <p>НВгрцнашгт</p>
-    </div>
-  );
+  return <Dashboard />;
 }
