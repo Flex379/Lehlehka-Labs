@@ -1,0 +1,163 @@
+.form {
+  width: 100%;
+  font-family: var(--font-lato), sans-serif;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.label {
+  font-family: var(--font-lato), sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #171717;
+}
+
+.input,
+.select,
+.dateInput {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 12px;
+  outline: none;
+  background-color: #f2f2f2;
+  color: #171717;
+  font-family: var(--font-lato), sans-serif;
+  font-size: 14px;
+}
+
+.input,
+.select {
+  height: 37px;
+  padding: 0 12px;
+}
+
+.dateInput {
+  height: 48px;
+  padding: 0 12px;
+}
+
+.input:focus,
+.select:focus,
+.dateInput:focus {
+  outline: 1px solid #171717;
+}
+
+.input:disabled,
+.select:disabled,
+.dateInput:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #d32f2f;
+}
+
+.success {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #278344;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.cancelButton,
+.saveButton {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-family: var(--font-lato), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.cancelButton {
+  border: 1px solid #171717;
+  background-color: transparent;
+  color: #171717;
+}
+
+.saveButton {
+  border: 1px solid #171717;
+  background-color: #171717;
+  color: #ffffff;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background-color: #f2f2f2;
+}
+
+.saveButton:hover:not(:disabled) {
+  background-color: #333333;
+}
+
+.cancelButton:disabled,
+.saveButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media screen and (min-width: 768px) {
+  .label {
+    font-size: 14px;
+  }
+
+  .input,
+  .select {
+    height: 37px;
+  }
+
+  .actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .cancelButton,
+  .saveButton {
+    width: auto;
+    min-width: 160px;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .label {
+    font-size: 16px;
+  }
+
+  .input,
+  .select {
+    height: 40px;
+    font-size: 16px;
+  }
+}

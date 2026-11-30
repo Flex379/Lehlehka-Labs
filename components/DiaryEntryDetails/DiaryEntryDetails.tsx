@@ -1,5 +1,5 @@
 import type { DiaryEntry } from "@/types/diary";
-import { formatDiaryDate } from "@/lib/formatDiaryDate";
+import { formatDiaryDate } from "@/lib/utils/formatDiaryDate";
 import styles from "./DiaryEntryDetails.module.css";
 
 interface DiaryEntryDetailsProps {
@@ -16,9 +16,7 @@ export default function DiaryEntryDetails({
   if (!entry) {
     return (
       <section className={styles.details}>
-        <p className={styles.placeholder}>
-          Наразі записи у щоденнику відсутні
-        </p>
+        <p className={styles.placeholder}>Наразі записи у щоденнику відсутні</p>
       </section>
     );
   }

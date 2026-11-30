@@ -5,6 +5,7 @@ import "modern-normalize/modern-normalize.css";
 import { Toaster } from "react-hot-toast";
 import Layout from "@/components/Layout/Layout";
 import AuthProvider from "@/components/AuthProvider/AuthProvider";
+import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
 
 const lato = localFont({
   src: [
@@ -64,9 +65,11 @@ export default function RootLayout({ children }: LayoutProps) {
     <html lang="en" className={`${lato.variable} ${comfortaa.variable}`}>
       <body>
         <Toaster position="top-right" />
-        <AuthProvider>
-          <Layout>{children}</Layout>
-        </AuthProvider>
+        <TanStackProvider>
+          <AuthProvider>
+            <Layout>{children}</Layout>
+          </AuthProvider>
+        </TanStackProvider>
       </body>
     </html>
   );

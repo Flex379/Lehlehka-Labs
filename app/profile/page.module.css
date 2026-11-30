@@ -1,0 +1,28 @@
+.profilePage {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 32px;
+  box-sizing: border-box;
+  padding: 24px 20px 80px;
+}
+
+.status {
+  font-family: var(--font-lato), sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #333;
+}
+
+@media screen and (min-width: 768px) {
+  .profilePage {
+    padding: 24px 32px 80px;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .profilePage {
+    width: 644px;
+    padding: 24px 32px 216px;
+  }
+}

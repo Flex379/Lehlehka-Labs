@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { MouseEvent } from "react";
 import type { DiaryEntry } from "@/types/diary";
-import { formatDiaryDate } from "@/lib/formatDiaryDate";
+import { formatDiaryDate } from "@/lib/utils/formatDiaryDate";
 import styles from "./DiaryEntryCard.module.css";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
