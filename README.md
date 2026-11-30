@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lehlehka Labs
+
+A web application for personal well-being and everyday self-organization. The project brings together a personal diary, emotion tracking, and task management in one place.
+
+## Features
+
+- **Authentication** — user registration and login.
+- **Personal diary** — create and manage diary entries.
+- **Emotion tracking** — record and review emotions.
+- **Task management** — organize personal tasks.
+- **Profile and onboarding** — user profile and initial setup experience.
+
+## Tech Stack
+
+- [Next.js](https://nextjs.org/) 16 (App Router)
+- [React](https://react.dev/) 19
+- [TypeScript](https://www.typescriptlang.org/)
+- [TanStack Query](https://tanstack.com/query/latest)
+- [Axios](https://axios-http.com/)
+- [Zustand](https://zustand.docs.pmnd.rs/)
+- [Formik](https://formik.org/) and [Yup](https://github.com/jquense/yup)
+- CSS Modules
+- [React Hot Toast](https://react-hot-toast.com/)
+- [Swiper](https://swiperjs.com/)
+- [React Day Picker](https://react-day-picker.js.org/)
 
 ## Getting Started
 
-First, run the development server:
+### Requirements
+
+- Node.js (LTS version recommended)
+- npm
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Flex379/Lehlehka-Labs.git
+   ```
+
+2. Open the project directory:
+
+   ```bash
+   cd Lehlehka-Labs
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Configure the environment variables required by the backend/API client. Create a `.env.local` file in the project root and use the variable names and values provided by your project team. Do not commit this file to the repository.
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+6. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Available Scripts
+
+| Command         | Description                                              |
+| --------------- | -------------------------------------------------------- |
+| `npm run dev`   | Starts the development server.                           |
+| `npm run build` | Creates an optimized production build.                   |
+| `npm run start` | Starts the production server. Run after `npm run build`. |
+| `npm run lint`  | Runs ESLint.                                             |
+
+## Production Build
+
+To create and run a production build locally:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The application can be deployed to a hosting platform that supports Next.js, such as Vercel. Configure the required environment variables in the hosting platform's project settings before deploying.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The application uses the Next.js App Router. Main areas of the project include:
 
-## Learn More
+- `app/` — application routes, pages, layouts, and API routes.
+- `components/` — reusable UI components.
+- `public/` — static assets.
+- `types/` — TypeScript types and interfaces.
+- API/service modules — communication with the backend.
 
-To learn more about Next.js, take a look at the following resources:
+The exact folder organization may evolve as the project develops.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Repository
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[GitHub — Lehlehka Labs](https://github.com/Flex379/Lehlehka-Labs)
