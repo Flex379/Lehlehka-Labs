@@ -8,7 +8,7 @@ import ConfirmationModal from "@/components/ConfirmationModal/ConfirmationModal"
 import {
   useDeleteDiaryEntry,
   useDiaryEntries,
-} from "@/components/DiaryList/useDiaryEntries";
+} from "@/lib/hooks/useDiaryEntries";
 import type { DiaryEntry } from "@/types/diary";
 import styles from "./page.module.css";
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import DiaryEntryCard from "@/components/DiaryEntryCard/DiaryEntryCard";
 import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
 import type { DiaryEntry } from "@/types/diary";
-import { useDiaryEntries } from "./useDiaryEntries";
+import { useDiaryEntries } from "@/lib/hooks/useDiaryEntries";
 import styles from "./DiaryList.module.css";
 
 interface DiaryListProps {
@@ -19,7 +19,7 @@ export default function DiaryList({ onSelectEntry }: DiaryListProps) {
 
   return (
     <section className={styles.list}>
-      <h1 className="sr-only">Щоденник</h1>
+      <h2 className="sr-only">Щоденник</h2>
 
       <div className={styles.header}>
         <h2 className={styles.title}>Ваші записи</h2>
