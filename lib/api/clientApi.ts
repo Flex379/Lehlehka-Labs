@@ -52,12 +52,12 @@ export const uploadAvatar = async (file: File) => {
 };
 
 export const createTask = async (data: CreateTaskRequest) => {
-  const response = await api.post("/tasks", data);
+  const response = await proxyApi.post("/tasks", data);
   return response.data;
 };
 
 export const getTasks = async (params?: GetTasksParams) => {
-  const response = await api.get("/tasks", { params });
+  const response = await proxyApi.get("/tasks", { params });
   return response.data;
 };
 
@@ -65,17 +65,17 @@ export const updateTaskStatus = async (
   taskId: string,
   data: UpdateTaskStatusRequest,
 ) => {
-  const response = await api.patch(`/tasks/status/${taskId}`, data);
+  const response = await proxyApi.patch(`/tasks/status/${taskId}`, data);
   return response.data;
 };
 
 export const createDiaryEntry = async (data: CreateDiaryEntryRequest) => {
-  const response = await api.post("/diary", data);
+  const response = await proxyApi.post("/diary", data);
   return response.data;
 };
 
 export const getDiary = async (params?: GetDiaryParams) => {
-  const response = await api.get("/diary", { params });
+  const response = await proxyApi.get("/diary", { params });
   return response.data;
 };
 
@@ -83,17 +83,17 @@ export const updateDiaryEntry = async (
   noteId: string,
   data: UpdateDiaryEntryRequest,
 ) => {
-  const response = await api.patch(`/diary/${noteId}`, data);
+  const response = await proxyApi.patch(`/diary/${noteId}`, data);
   return response.data;
 };
 
 export const deleteDiaryEntry = async (noteId: string) => {
-  const response = await api.delete(`/diary/${noteId}`);
+  const response = await proxyApi.delete(`/diary/${noteId}`);
   return response.data;
 };
 
 export const getGreeting = async () => {
-  const response = await api.get("/weeks/greeting");
+  const response = await proxyApi.get("/weeks/greeting");
   return response.data;
 };
 
@@ -103,12 +103,12 @@ export const getPublicGreeting = async () => {
 };
 
 export const getBabyWeek = async (weekNumber: number) => {
-  const response = await api.get(`/weeks/${weekNumber}/baby`);
+  const response = await proxyApi.get(`/weeks/${weekNumber}/baby`);
   return response.data;
 };
 
 export const getMomWeek = async (weekNumber: number) => {
-  const response = await api.get(`/weeks/${weekNumber}/mom`);
+  const response = await proxyApi.get(`/weeks/${weekNumber}/mom`);
   return response.data;
 };
 

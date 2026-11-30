@@ -1,0 +1,11 @@
+@media screen and (min-width: 1024px) {
+  .layout {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .content {
+    flex-grow: 1;
+    min-width: 0;
+  }
+}

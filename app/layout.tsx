@@ -1,21 +1,53 @@
 import type { Metadata } from "next";
-import { Lato, Comfortaa } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "modern-normalize/modern-normalize.css";
 import { Toaster } from "react-hot-toast";
+import Layout from "@/components/Layout/Layout";
+import AuthProvider from "@/components/AuthProvider/AuthProvider";
 
-const lato = Lato({
-  weight: ["400", "700"],
+const lato = localFont({
+  src: [
+    {
+      path: "../fonts/Lato-Light.woff2",
+      weight: "300",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Lato-Regular.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Lato-Medium.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Lato-Bold.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
   variable: "--font-lato-source",
   display: "swap",
-  subsets: ["latin"],
 });
 
-const comfortaa = Comfortaa({
-  weight: ["400", "700"],
+const comfortaa = localFont({
+  src: [
+    {
+      path: "../fonts/Comfortaa-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Comfortaa-Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+  ],
   variable: "--font-comfortaa-source",
   display: "swap",
-  subsets: ["latin", "cyrillic"],
 });
 
 interface LayoutProps {
@@ -32,7 +64,9 @@ export default function RootLayout({ children }: LayoutProps) {
     <html lang="en" className={`${lato.variable} ${comfortaa.variable}`}>
       <body>
         <Toaster position="top-right" />
-        {children}
+        <AuthProvider>
+          <Layout>{children}</Layout>
+        </AuthProvider>
       </body>
     </html>
   );
