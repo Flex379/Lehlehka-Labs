@@ -1,11 +1,11 @@
 "use client";
 import css from "./Breadcrumbs.module.css";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { navBar } from "@/lib/navigation";
 import { getDiary } from "@/lib/api/clientApi";
-import type { DiaryEntry, DiaryListResponse } from "@/types/diary";
+import type { DiaryListResponse } from "@/types/diary";
 
 interface Crumb {
   title: string;
@@ -18,25 +18,14 @@ const Breadcrumbs = () => {
   const segments = pathname.split("/").filter(Boolean);
   const entryId =
     segments[0] === "diary" && segments.length === 2 ? segments[1] : null;
-  const [entry, setEntry] = useState<DiaryEntry | null>(null);
-
-  useEffect(() => {
-    if (!entryId) return;
-
-    const fetchEntry = async () => {
-      try {
-        const data: DiaryListResponse = await getDiary({
-          limit: 100,
-          sortOrder: "desc",
-        });
-        setEntry(data.diaryNotes.find((item) => item._id === entryId) ?? null);
-      } catch {
-        setEntry(null);
-      }
-    };
-
-    fetchEntry();
-  }, [entryId]);
+  const diaryQuery = useQuery<DiaryListResponse>({
+    queryKey: ["diary", "breadcrumbs"],
+    queryFn: () => getDiary({ limit: 100, sortOrder: "desc" }),
+    enabled: Boolean(entryId),
+  });
+  const entry = diaryQuery.data?.diaryNotes.find(
+    (item) => item._id === entryId,
+  );
 
   if (pathname === "/profile/edit") return null;
 
@@ -49,7 +38,7 @@ const Breadcrumbs = () => {
     crumbs.push({ title: decodeURIComponent(segments[0]), path: pathname });
   }
 
-  if (entryId && entry?._id === entryId) {
+  if (entryId && entry) {
     crumbs.push({ title: entry.title, path: pathname, isEntry: true });
   }
 

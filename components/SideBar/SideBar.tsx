@@ -2,10 +2,12 @@
 import css from "./SideBar.module.css";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { navBar } from "@/lib/navigation";
 import { getGreeting } from "@/lib/api/clientApi";
+import { journeyQueryKeys, journeyQueryOptions } from "@/lib/queries/journey";
 import { useAuthStore } from "@/lib/store/authStore";
 import type { WeekGreetingResponse } from "@/types/api";
 import AuthBar from "../AuthBar/AuthBar";
@@ -21,22 +23,13 @@ const SideBar = ({ isOpen, onClose }: SideBarProps) => {
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isAuthChecked = useAuthStore((state) => state.isAuthChecked);
-  const [currentWeek, setCurrentWeek] = useState(1);
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-
-    const fetchCurrentWeek = async () => {
-      try {
-        const data: WeekGreetingResponse = await getGreeting();
-        setCurrentWeek(data.curWeekToPregnant);
-      } catch {
-        setCurrentWeek(1);
-      }
-    };
-
-    fetchCurrentWeek();
-  }, [isAuthenticated]);
+  const greetingQuery = useQuery<WeekGreetingResponse>({
+    ...journeyQueryOptions,
+    queryKey: journeyQueryKeys.greeting,
+    queryFn: getGreeting,
+    enabled: isAuthenticated,
+  });
+  const currentWeek = greetingQuery.data?.curWeekToPregnant ?? 1;
 
   const getHref = (path: string) => {
     if (!isAuthenticated) return "/auth/login";

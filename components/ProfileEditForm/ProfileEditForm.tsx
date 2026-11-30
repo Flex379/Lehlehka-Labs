@@ -8,10 +8,11 @@ import { uk } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 
 import { updateMe } from "@/lib/api/clientApi";
-import { CURRENT_USER_QUERY_KEY } from "@/lib/hooks/useCurrentUser";
 import { journeyQueryKeys } from "@/lib/queries/journey";
+import { useAuthStore } from "@/lib/store/authStore";
 
-import type { UpdateMeRequest, User } from "@/types/api";
+import type { UpdateMeRequest } from "@/types/api";
+import type { User } from "@/types/user";
 
 import { validationSchema } from "./validationSchema";
 import styles from "./ProfileEditForm.module.css";
@@ -155,6 +156,7 @@ function GenderDropdown({
 
 export default function ProfileEditForm({ user }: ProfileEditFormProps) {
   const queryClient = useQueryClient();
+  const setUser = useAuthStore((state) => state.setUser);
   const id = useId();
   const dateId = `${id}-due-date`;
   const calendarId = `${id}-calendar`;
@@ -164,10 +166,8 @@ export default function ProfileEditForm({ user }: ProfileEditFormProps) {
 
   const updateUserMutation = useMutation({
     mutationFn: (data: UpdateMeRequest) => updateMe(data),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: CURRENT_USER_QUERY_KEY,
-      });
+    onSuccess: async (updatedUser: User) => {
+      setUser(updatedUser);
       await queryClient.invalidateQueries({
         queryKey: journeyQueryKeys.greeting,
       });
