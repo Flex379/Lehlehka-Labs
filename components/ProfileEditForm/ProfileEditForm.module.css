@@ -1,6 +1,6 @@
 .form {
   width: 100%;
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-family, var(--font-lato)), sans-serif;
 }
 
 .fields {
@@ -18,11 +18,11 @@
 }
 
 .label {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-family, var(--font-lato)), sans-serif;
   font-size: 14px;
   font-weight: 400;
-  line-height: 1.4;
-  color: #171717;
+  line-height: 1.5;
+  color: var(--color-neutral-darkest, #000);
 }
 
 .input,
@@ -31,30 +31,43 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 12px;
   outline: none;
-  background-color: #f2f2f2;
-  color: #171717;
-  font-family: var(--font-lato), sans-serif;
+  background-color: var(--color-neutral-lightest, #f2f2f2);
+  color: var(--color-neutral-darkest, #000);
+  font-family: var(--font-family, var(--font-lato)), sans-serif;
   font-size: 14px;
+  font-weight: 400;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .input,
 .select {
   height: 37px;
-  padding: 0 12px;
+  padding: 8px 12px;
 }
 
 .dateInput {
   height: 48px;
-  padding: 0 12px;
+  padding: 8px 12px;
 }
 
-.input:focus,
-.select:focus,
-.dateInput:focus {
-  outline: 1px solid #171717;
+.input:hover:not(:disabled),
+.select:hover:not(:disabled),
+.dateInput:hover:not(:disabled) {
+  background-color: #eaeaea;
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.dateInput:focus-visible {
+  border-color: var(--color-neutral-darkest, #000);
+  background-color: var(--color-white, #fff);
+  box-shadow: 0 0 0 2px var(--opacity-neutral-darkest-10);
 }
 
 .input:disabled,
@@ -64,11 +77,26 @@
   opacity: 0.6;
 }
 
+.dateInput::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background-color 180ms ease;
+}
+
+.dateInput::-webkit-calendar-picker-indicator:hover {
+  background-color: var(--opacity-neutral-darkest-10);
+}
+
+.select {
+  cursor: pointer;
+}
+
 .error {
   margin: 0;
   font-size: 12px;
   line-height: 1.4;
-  color: #d32f2f;
+  color: var(--color-red, #c60000);
 }
 
 .success {
@@ -82,50 +110,75 @@
   display: flex;
   flex-direction: column-reverse;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .cancelButton,
 .saveButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 42px;
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-family: var(--font-lato), sans-serif;
+  padding: 8px 20px;
+  border: none;
+  border-radius: 100px;
+  font-family: var(--font-family, var(--font-lato)), sans-serif;
   font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 1.6;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    opacity 150ms ease;
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease;
 }
 
 .cancelButton {
-  border: 1px solid #171717;
-  background-color: transparent;
-  color: #171717;
-}
-
-.saveButton {
-  border: 1px solid #171717;
-  background-color: #171717;
-  color: #ffffff;
+  background-color: var(--opacity-neutral-darkest-5, rgba(0, 0, 0, 0.05));
+  color: var(--color-neutral-darkest, #000);
+  width: 165px;
+  min-width: 165px;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
 }
 
 .cancelButton:hover:not(:disabled) {
-  background-color: #f2f2f2;
+  background-color: var(--opacity-neutral-darkest-10, rgba(0, 0, 0, 0.1));
+  background-color: var(--opacity-neutral-darkest-10);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+}
+
+.saveButton {
+  border-bottom: 4px solid var(--color-pastel-pink, #ffcbd3);
+  background-color: var(--color-pastel-pink-light, #ffdae0);
+  color: var(--color-neutral-darkest, #000);
+  width: 165px;
+  min-width: 165px;
+  white-space: nowrap;
 }
 
 .saveButton:hover:not(:disabled) {
-  background-color: #333333;
+  background-color: var(--color-pastel-pink, #ffcbd3);
+}
+
+.cancelButton:focus-visible,
+.saveButton:focus-visible {
+  outline: 2px solid var(--color-neutral-darkest, #000);
+  outline-offset: 3px;
+}
+
+.cancelButton:active:not(:disabled),
+.saveButton:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .cancelButton:disabled,
 .saveButton:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 @media screen and (min-width: 768px) {
@@ -141,12 +194,17 @@
   .actions {
     flex-direction: row;
     justify-content: flex-end;
+    gap: 16px;
   }
 
-  .cancelButton,
+  .cancelButton {
+    width: 165px;
+    min-width: 165px;
+  }
+
   .saveButton {
-    width: auto;
-    min-width: 160px;
+    width: 149px;
+    min-width: 149px;
   }
 }
 
@@ -159,5 +217,24 @@
   .select {
     height: 40px;
     font-size: 16px;
+  }
+
+  .dateInput {
+    font-size: 16px;
+  }
+
+  .cancelButton,
+  .saveButton {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .select,
+  .dateInput,
+  .cancelButton,
+  .saveButton {
+    transition: none;
   }
 }
