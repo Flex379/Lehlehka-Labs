@@ -1,22 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getBabyWeek, getMomWeek } from "@/lib/api/clientApi";
 import { journeyQueryKeys, journeyQueryOptions } from "@/lib/queries/journey";
+import { useJourneyTab } from "@/components/Journey/JourneyTabProvider";
 import TasksReminderCard from "@/components/TasksReminderCard/TasksReminderCard";
 import type { BabyWeekResponse, MomWeekResponse } from "@/types/api";
 import styles from "./JourneyDetails.module.css";
-
-type JourneyTab = "baby" | "mom";
 
 interface JourneyDetailsProps {
   weekNumber: number;
 }
 
 export default function JourneyDetails({ weekNumber }: JourneyDetailsProps) {
-  const [activeTab, setActiveTab] = useState<JourneyTab>("baby");
+  const { activeTab, setActiveTab } = useJourneyTab();
   const babyQuery = useQuery<BabyWeekResponse>({
     ...journeyQueryOptions,
     queryKey: journeyQueryKeys.babyWeek(weekNumber),
