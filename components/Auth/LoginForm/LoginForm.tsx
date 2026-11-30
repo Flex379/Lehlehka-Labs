@@ -8,6 +8,8 @@ import { toast } from "react-hot-toast";
 import styles from "./LoginForm.module.css";
 import { loginValidationSchema } from "./validationSchema";
 import { login } from "@/lib/api/clientApi";
+import { useAuthStore } from "@/lib/store/authStore";
+import type { User } from "@/types/user";
 
 const initialValues = {
   email: "",
@@ -16,13 +18,15 @@ const initialValues = {
 
 export default function LoginForm() {
   const router = useRouter();
+  const setUser = useAuthStore((state) => state.setUser);
 
   const handleSubmit = async (
     values: typeof initialValues,
     { setSubmitting }: { setSubmitting: (isSubmitting: boolean) => void },
   ) => {
     try {
-      await login(values);
+      const data: { user: User } = await login(values);
+      setUser(data.user);
 
       toast.success("Ви успішно увійшли!");
 

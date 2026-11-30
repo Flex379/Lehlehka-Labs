@@ -16,9 +16,12 @@ export async function POST(request: Request) {
       },
     );
 
-    const nextResponse = NextResponse.json(response.data, {
-      status: response.status,
-    });
+    const nextResponse =
+      response.status === 204
+        ? new NextResponse(null, { status: 204 })
+        : NextResponse.json(response.data, {
+            status: response.status,
+          });
 
     const setCookies = response.headers["set-cookie"];
 

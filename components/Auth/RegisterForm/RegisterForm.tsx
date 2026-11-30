@@ -7,7 +7,9 @@ import { toast } from "react-hot-toast";
 
 import styles from "./RegisterForm.module.css";
 import { registerValidationSchema } from "./validationSchema";
-import { register } from "@/lib/api/clientApi";
+import { getMe, register } from "@/lib/api/clientApi";
+import { useAuthStore } from "@/lib/store/authStore";
+import type { User } from "@/types/user";
 
 const initialValues = {
   name: "",
@@ -17,6 +19,7 @@ const initialValues = {
 
 export default function RegisterForm() {
   const router = useRouter();
+  const setUser = useAuthStore((state) => state.setUser);
 
   const handleSubmit = async (
     values: typeof initialValues,
@@ -24,6 +27,8 @@ export default function RegisterForm() {
   ) => {
     try {
       await register(values);
+      const user: User = await getMe();
+      setUser(user);
 
       toast.success("Реєстрація успішна!");
 

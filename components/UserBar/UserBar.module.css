@@ -1,0 +1,60 @@
+.userBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.info {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.info p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.info p:first-child {
+  font-weight: 500;
+}
+
+.logout {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: none;
+  background-color: transparent;
+}
+
+.logout:disabled {
+  cursor: default;
+}
+
+@media screen and (min-width: 1024px) {
+  .profile {
+    gap: 12px;
+  }
+
+  .info {
+    font-size: 14px;
+  }
+}
