@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import axios from "axios";
 
-import { getMe, getSession } from "@/lib/api/clientApi";
+import { getMe } from "@/lib/api/clientApi";
 import { useAuthStore } from "@/lib/store/authStore";
 import type { User } from "@/types/user";
 
@@ -11,36 +12,9 @@ interface AuthProviderProps {
   children: React.ReactNode;
 }
 
-let initializationPromise: Promise<User | null> | null = null;
-
-async function initializeAuth(): Promise<User | null> {
-  try {
-    return await getMe();
-  } catch (error) {
-    if (
-      !axios.isAxiosError(error) ||
-      ![401, 403].includes(error.response?.status ?? 0)
-    ) {
-      throw error;
-    }
-  }
-
-  try {
-    await getSession();
-    return await getMe();
-  } catch (error) {
-    if (
-      axios.isAxiosError(error) &&
-      [401, 403].includes(error.response?.status ?? 0)
-    ) {
-      return null;
-    }
-
-    throw error;
-  }
-}
-
 const AuthProvider = ({ children }: AuthProviderProps) => {
+  const pathname = usePathname();
+
   const setUser = useAuthStore((state) => state.setUser);
   const clearIsAuthenticated = useAuthStore(
     (state) => state.clearIsAuthenticated,
@@ -49,33 +23,41 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     let isMounted = true;
 
-    if (!initializationPromise) {
-      initializationPromise = initializeAuth().finally(() => {
-        initializationPromise = null;
-      });
-    }
+    const isAuthPage =
+      pathname === "/auth/login" || pathname === "/auth/register";
 
-    initializationPromise
-      .then((user) => {
-        if (!isMounted) return;
+    // На страницах входа и регистрации не проверяем токены.
+    if (isAuthPage) return;
 
-        if (user) {
+    const initializeAuth = async () => {
+      try {
+        const user: User = await getMe();
+
+        if (isMounted) {
           setUser(user);
-        } else {
-          clearIsAuthenticated();
         }
-      })
-      .catch((error) => {
+      } catch (error) {
         if (!isMounted) return;
+
+        if (
+          axios.isAxiosError(error) &&
+          [401, 403].includes(error.response?.status ?? 0)
+        ) {
+          clearIsAuthenticated();
+          return;
+        }
 
         console.error("Auth initialization failed:", error);
         clearIsAuthenticated();
-      });
+      }
+    };
+
+    void initializeAuth();
 
     return () => {
       isMounted = false;
     };
-  }, [setUser, clearIsAuthenticated]);
+  }, [pathname, setUser, clearIsAuthenticated]);
 
   return children;
 };
