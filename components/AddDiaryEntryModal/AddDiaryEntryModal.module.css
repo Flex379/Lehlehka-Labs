@@ -82,7 +82,7 @@
 .fieldset legend {
   margin-bottom: 0;
   padding: 0;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .input {
@@ -110,7 +110,7 @@
 
 textarea.input {
   min-height: 250px;
-  resize: vertical;
+  resize: none;
 }
 
 .input:focus {
@@ -228,7 +228,27 @@ textarea.input {
   background: var(--color-scheme-accent);
 }
 
+.loadMore {
+  height: 1px;
+}
+
+.loadMoreButton {
+  justify-self: center;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-scheme-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.loadMoreButton:focus-visible {
+  outline: 2px solid var(--color-scheme-accent);
+  outline-offset: 2px;
+}
+
 .emotionOption {
+  position: relative;
   display: flex;
   min-height: 50px;
   align-items: center;
@@ -244,40 +264,56 @@ textarea.input {
   background: var(--opacity-neutral-darkest-5);
 }
 
-.emotionOption input {
+.emotionCheckbox {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.checkboxBox {
   display: grid;
   width: 18px;
   height: 18px;
   flex: 0 0 18px;
-  place-content: center;
-  margin: 0;
-  appearance: none;
+  place-items: center;
   border: 0;
   border-radius: 5px;
   background: var(--color-neutral-lighter);
-  cursor: pointer;
+  pointer-events: none;
 }
 
-.emotionOption input::before {
-  width: 10px;
-  height: 6px;
-  border: solid var(--color-white);
-  border-width: 0 0 2px 2px;
-  content: "";
-  transform: rotate(-45deg) scale(0);
+.checkmark {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--color-white);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  opacity: 0;
 }
 
-.emotionOption input:checked {
+.emotionCheckbox:checked + .checkboxBox {
   background: var(--color-neutral-darkest);
 }
 
-.emotionOption input:checked::before {
-  transform: rotate(-45deg) scale(1);
+.emotionCheckbox:checked + .checkboxBox .checkmark {
+  opacity: 1;
 }
 
-.emotionOption input:focus-visible {
+.emotionCheckbox:focus-visible + .checkboxBox {
   outline: 2px solid var(--color-scheme-accent);
   outline-offset: 2px;
+}
+
+.emotionCheckbox:disabled + .checkboxBox {
+  opacity: 0.7;
 }
 
 .error {
