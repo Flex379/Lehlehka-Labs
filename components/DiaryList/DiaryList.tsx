@@ -4,7 +4,7 @@ import { useState } from "react";
 import DiaryEntryCard from "@/components/DiaryEntryCard/DiaryEntryCard";
 import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
 import type { DiaryEntry } from "@/types/diary";
-import { useDiaryEntries } from "./useDiaryEntries";
+import { useDiaryEntries } from "@/lib/hooks/useDiaryEntries";
 import styles from "./DiaryList.module.css";
 
 interface DiaryListProps {
