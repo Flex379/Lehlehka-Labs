@@ -23,7 +23,7 @@ const BabyTodayCard = ({
 
         <div className={css.info}>
           <Image
-            loading="eager"
+            priority
             className={css.image}
             src={image}
             alt="Ілюстрація розміру малюка"
