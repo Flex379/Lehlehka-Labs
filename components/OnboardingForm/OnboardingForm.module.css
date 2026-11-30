@@ -269,6 +269,91 @@
   outline-offset: 3px;
 }
 
+/* Date picker */
+
+.datePicker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.dateTrigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dateTrigger svg {
+  flex-shrink: 0;
+}
+
+.calendarPanel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid var(--opacity-neutral-darkest-15);
+  border-radius: 12px;
+  background: var(--color-white);
+  color: #000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.calendar {
+  --rdp-accent-color: #000;
+  --rdp-accent-background-color: var(--color-neutral-lightest);
+  --rdp-day-width: clamp(26px, 8vw, 36px);
+  --rdp-day-height: 36px;
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-height: var(--rdp-day-height);
+  --rdp-day_button-border-radius: 8px;
+  --rdp-selected-border: 1px solid #000;
+  --rdp-disabled-opacity: 0.3;
+  --rdp-nav_button-width: 28px;
+  --rdp-nav_button-height: 28px;
+  --rdp-nav-height: 36px;
+  font-family: var(--font-family);
+  font-size: 14px;
+}
+
+.calendar :global(.rdp-caption_label) {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.calendar :global(.rdp-weekday) {
+  font-size: 12px;
+}
+
+.calendar :global(.rdp-selected) :global(.rdp-day_button) {
+  background: var(--color-pastel-pink-light);
+  color: #000;
+  font-weight: 700;
+}
+
+.calendar :global(.rdp-day_button):not(:disabled):hover {
+  background: var(--color-neutral-lightest);
+}
+
+.calendar :global(.rdp-day_button):disabled {
+  cursor: default;
+}
+
+.dateTrigger:focus-visible,
+.calendar button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
 @media (min-width: 768px) {
   .page {
     padding: 48px 32px;

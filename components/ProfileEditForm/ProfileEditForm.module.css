@@ -92,6 +92,91 @@
   cursor: pointer;
 }
 
+/* Custom gender dropdown */
+
+.dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.dropdownTrigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--color-neutral-lightest);
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: var(--color-neutral);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdownTriggerOpen {
+  border-radius: 12px 12px 0 0;
+}
+
+.dropdownArrow {
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.dropdownArrowOpen {
+  transform: rotate(225deg);
+}
+
+.dropdownList {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid var(--opacity-neutral-darkest-15);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  background-color: var(--color-neutral-lightest);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+  list-style: none;
+}
+
+.dropdownOption {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: none;
+  background-color: transparent;
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: #000;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdownOption:hover,
+.dropdownOptionSelected {
+  background-color: var(--color-neutral-lighter);
+}
+
+.dropdownTrigger:focus-visible,
+.dropdownOption:focus-visible {
+  outline: 2px solid var(--color-neutral-darkest);
+  outline-offset: 2px;
+}
+
+/* Messages */
+
 .error {
   margin: 0;
   font-size: 12px;
@@ -105,6 +190,8 @@
   line-height: 1.4;
   color: #278344;
 }
+
+/* Action buttons */
 
 .actions {
   display: flex;
@@ -146,7 +233,6 @@
 }
 
 .cancelButton:hover:not(:disabled) {
-  background-color: var(--opacity-neutral-darkest-10, rgba(0, 0, 0, 0.1));
   background-color: var(--opacity-neutral-darkest-10);
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
 }
@@ -179,6 +265,90 @@
 .saveButton:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.datePicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.dateTrigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.dateTrigger svg {
+  flex-shrink: 0;
+}
+
+.dateTrigger:disabled {
+  cursor: default;
+}
+
+.calendarPanel {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 12px;
+  background: var(--color-white);
+  color: var(--color-neutral-darkest);
+}
+
+.calendar {
+  --rdp-accent-color: var(--color-neutral-darkest);
+  --rdp-accent-background-color: var(--color-neutral-lightest);
+  --rdp-day-width: clamp(26px, 8vw, 36px);
+  --rdp-day-height: 36px;
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-height: var(--rdp-day-height);
+  --rdp-day_button-border-radius: 8px;
+  --rdp-selected-border: 1px solid var(--color-neutral-darkest);
+  --rdp-disabled-opacity: 0.3;
+  --rdp-nav_button-width: 28px;
+  --rdp-nav_button-height: 28px;
+  --rdp-nav-height: 36px;
+
+  font-family: var(--font-family);
+  font-size: 14px;
+}
+
+.calendar :global(.rdp-caption_label) {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.calendar :global(.rdp-weekday) {
+  font-size: 12px;
+}
+
+.calendar :global(.rdp-selected) :global(.rdp-day_button) {
+  background: var(--color-pastel-pink-light);
+  color: var(--color-neutral-darkest);
+  font-weight: 700;
+}
+
+.calendar :global(.rdp-day_button):not(:disabled):hover {
+  background: var(--color-neutral-lightest);
+}
+
+.calendar :global(.rdp-day_button):disabled {
+  cursor: default;
+}
+
+.dateTrigger:focus-visible,
+.calendar button:focus-visible {
+  outline: 2px solid var(--color-neutral-darkest);
+  outline-offset: 2px;
 }
 
 @media screen and (min-width: 768px) {
@@ -227,6 +397,11 @@
   .saveButton {
     font-size: 16px;
   }
+
+  .dropdownTrigger,
+  .dropdownOption {
+    font-size: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -234,7 +409,8 @@
   .select,
   .dateInput,
   .cancelButton,
-  .saveButton {
+  .saveButton,
+  .dropdownArrow {
     transition: none;
   }
 }
