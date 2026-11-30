@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import { toast } from "react-hot-toast";
 
@@ -9,6 +10,7 @@ import styles from "./LoginForm.module.css";
 import { loginValidationSchema } from "./validationSchema";
 import { login } from "@/lib/api/clientApi";
 import { useAuthStore } from "@/lib/store/authStore";
+import { journeyQueryKeys } from "@/lib/queries/journey";
 import type { User } from "@/types/user";
 
 const initialValues = {
@@ -18,6 +20,7 @@ const initialValues = {
 
 export default function LoginForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const setUser = useAuthStore((state) => state.setUser);
 
   const handleSubmit = async (
@@ -26,6 +29,7 @@ export default function LoginForm() {
   ) => {
     try {
       const data: { user: User } = await login(values);
+      queryClient.removeQueries({ queryKey: journeyQueryKeys.all });
       setUser(data.user);
 
       toast.success("Ви успішно увійшли!");

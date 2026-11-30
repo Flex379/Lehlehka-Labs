@@ -4,14 +4,17 @@ import Image from "next/image";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { logout } from "@/lib/api/clientApi";
 import { useAuthStore } from "@/lib/store/authStore";
+import { journeyQueryKeys } from "@/lib/queries/journey";
 import ConfirmationModal from "../ConfirmationModal/ConfirmationModal";
 import TaskLoader from "../TasksReminderCard/TaskLoader";
 
 const UserBar = () => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const clearIsAuthenticated = useAuthStore(
     (state) => state.clearIsAuthenticated,
@@ -28,6 +31,7 @@ const UserBar = () => {
     } catch {
       toast.error("Не вдалося вийти з акаунта");
     } finally {
+      queryClient.removeQueries({ queryKey: journeyQueryKeys.all });
       clearIsAuthenticated();
       router.push("/");
     }

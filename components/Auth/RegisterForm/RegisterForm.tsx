@@ -1,42 +1,46 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Formik, Form, Field, ErrorMessage } from "formik";
-import { toast } from "react-hot-toast";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+import { Formik, Form, Field, ErrorMessage } from 'formik';
+import { toast } from 'react-hot-toast';
 
-import styles from "./RegisterForm.module.css";
-import { registerValidationSchema } from "./validationSchema";
-import { getMe, register } from "@/lib/api/clientApi";
-import { useAuthStore } from "@/lib/store/authStore";
-import type { User } from "@/types/user";
+import styles from './RegisterForm.module.css';
+import { registerValidationSchema } from './validationSchema';
+import { getMe, register } from '@/lib/api/clientApi';
+import { useAuthStore } from '@/lib/store/authStore';
+import { journeyQueryKeys } from '@/lib/queries/journey';
+import type { User } from '@/types/user';
 
 const initialValues = {
-  name: "",
-  email: "",
-  password: "",
+  name: '',
+  email: '',
+  password: '',
 };
 
 export default function RegisterForm() {
   const router = useRouter();
-  const setUser = useAuthStore((state) => state.setUser);
+  const queryClient = useQueryClient();
+  const setUser = useAuthStore(state => state.setUser);
 
   const handleSubmit = async (
     values: typeof initialValues,
-    { setSubmitting }: { setSubmitting: (isSubmitting: boolean) => void },
+    { setSubmitting }: { setSubmitting: (isSubmitting: boolean) => void }
   ) => {
     try {
       await register(values);
       const user: User = await getMe();
+      queryClient.removeQueries({ queryKey: journeyQueryKeys.all });
       setUser(user);
 
-      toast.success("Реєстрація успішна!");
+      toast.success('Реєстрація успішна!');
 
-      router.push("/profile/edit");
+      router.push('/profile/edit');
     } catch (error) {
-      console.error("Registration error:", error);
+      console.error('Registration error:', error);
 
-      toast.error("Не вдалося зареєструватися. Спробуйте ще раз.");
+      toast.error('Не вдалося зареєструватися. Спробуйте ще раз.');
     } finally {
       setSubmitting(false);
     }
@@ -54,7 +58,7 @@ export default function RegisterForm() {
         {({ isSubmitting }) => (
           <Form className={styles.form}>
             <div className={styles.field}>
-              <label htmlFor="name">Ім'я*</label>
+              <label htmlFor="name">Ім&apos;я*</label>
 
               <Field
                 id="name"
@@ -109,7 +113,7 @@ export default function RegisterForm() {
               className={styles.submitButton}
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Зачекайте..." : "Зареєструватися"}
+              {isSubmitting ? 'Зачекайте...' : 'Зареєструватися'}
             </button>
           </Form>
         )}
