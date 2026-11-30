@@ -333,6 +333,14 @@
   }
 }
 
+@media (min-width: 1440px) {
+  .panel {
+    /* Preserve its width at a 1440px viewport, including the sidebar. */
+    max-width: calc(100% - (100vw - 1440px));
+    margin-inline: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .activeTab {
