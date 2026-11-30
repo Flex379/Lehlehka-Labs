@@ -1,0 +1,27 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  padding: 16px 20px;
+  background-color: var(--color-scheme-background);
+}
+
+.burger {
+  display: flex;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+}
+
+@media screen and (min-width: 768px) {
+  .header {
+    padding: 16px 24px;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .header {
+    display: none;
+  }
+}

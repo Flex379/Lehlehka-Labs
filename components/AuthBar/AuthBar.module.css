@@ -1,0 +1,29 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.register,
+.login {
+  display: block;
+  padding: 10px 24px;
+  border-bottom: 4px solid;
+  border-radius: 100px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.register {
+  background-color: var(--color-scheme-foreground-alt);
+  border-bottom-color: var(--color-scheme-accent);
+}
+
+.login {
+  background-color: var(--opacity-neutral-darkest-5);
+  border-bottom-color: var(--opacity-neutral-darkest-15);
+}
