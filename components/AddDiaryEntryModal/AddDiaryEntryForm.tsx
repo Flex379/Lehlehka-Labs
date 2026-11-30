@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import * as Yup from "yup";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { getEmotions } from "@/lib/api/clientApi";
 import type { DiaryEntry } from "@/types/diary";
 import styles from "./AddDiaryEntryModal.module.css";
@@ -16,7 +16,20 @@ interface EmotionApiItem {
 
 type EmotionApiResponse =
   | EmotionApiItem[]
-  | { emotions?: EmotionApiItem[]; tasks?: EmotionApiItem[] };
+  | {
+      emotions?: EmotionApiItem[];
+      tasks?: EmotionApiItem[];
+      page?: number;
+      totalPages?: number;
+    };
+
+interface EmotionPage {
+  emotions: Array<{ _id: string; title: string }>;
+  page: number;
+  totalPages?: number;
+}
+
+const EMOTIONS_PAGE_SIZE = 10;
 
 export interface DiaryEntryFormValues {
   title: string;
@@ -47,6 +60,8 @@ export default function AddDiaryEntryForm({
   const id = useId();
   const [isEmotionMenuOpen, setIsEmotionMenuOpen] = useState(false);
   const emotionDropdownRef = useRef<HTMLDivElement>(null);
+  const emotionMenuRef = useRef<HTMLDivElement>(null);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
   const titleId = `${id}-title`;
   const emotionsId = `${id}-emotions`;
   const emotionMenuId = `${id}-emotion-menu`;
@@ -69,21 +84,81 @@ export default function AddDiaryEntryForm({
       document.removeEventListener("pointerdown", handleOutsidePointerDown);
   }, [isEmotionMenuOpen]);
 
-  const emotionsQuery = useQuery({
+  const emotionsQuery = useInfiniteQuery({
     queryKey: ["diary", "emotions"],
-    queryFn: async () => {
-      const response = (await getEmotions({ limit: 100 })) as EmotionApiResponse;
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }): Promise<EmotionPage> => {
+      const response = (await getEmotions({
+        page: pageParam,
+        limit: EMOTIONS_PAGE_SIZE,
+      })) as EmotionApiResponse;
       const emotions = Array.isArray(response)
         ? response
         : response.emotions ?? response.tasks ?? [];
 
-      return emotions.map(({ _id, name, title }) => ({
-        _id,
-        title: title ?? name ?? "",
-      }));
+      return {
+        emotions: emotions.map(({ _id, name, title }) => ({
+          _id,
+          title: title ?? name ?? "",
+        })),
+        page: Array.isArray(response) ? pageParam : response.page ?? pageParam,
+        totalPages: Array.isArray(response) ? undefined : response.totalPages,
+      };
+    },
+    getNextPageParam: (lastPage) => {
+      if (lastPage.totalPages !== undefined) {
+        return lastPage.page < lastPage.totalPages
+          ? lastPage.page + 1
+          : undefined;
+      }
+
+      return lastPage.emotions.length === EMOTIONS_PAGE_SIZE
+        ? lastPage.page + 1
+        : undefined;
     },
     retry: false,
   });
+
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = emotionsQuery;
+
+  useEffect(() => {
+    const root = emotionMenuRef.current;
+    const target = loadMoreRef.current;
+
+    if (
+      !isEmotionMenuOpen ||
+      !root ||
+      !target ||
+      !hasNextPage ||
+      isFetchingNextPage ||
+      isFetchNextPageError
+    ) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          void fetchNextPage({ cancelRefetch: false });
+        }
+      },
+      { root, rootMargin: "0px 0px 32px 0px" },
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [
+    fetchNextPage,
+    hasNextPage,
+    isEmotionMenuOpen,
+    isFetchNextPageError,
+    isFetchingNextPage,
+  ]);
 
   const initialValues: DiaryEntryFormValues = initialEntry
     ? {
@@ -114,10 +189,15 @@ export default function AddDiaryEntryForm({
     >
       {({ errors, touched, isSubmitting, values }) => {
         const isBusy = isSubmitting || isSaving;
-        const selectedEmotions =
-          emotionsQuery.data?.filter((emotion) =>
-            values.emotions.includes(emotion._id),
-          ) ?? [];
+        const emotions =
+          emotionsQuery.data?.pages.flatMap((page) => page.emotions) ?? [];
+        const availableEmotions = [...(initialEntry?.emotions ?? []), ...emotions];
+        const selectedEmotions = availableEmotions.filter(
+          (emotion, index) =>
+            values.emotions.includes(emotion._id) &&
+            availableEmotions.findIndex((item) => item._id === emotion._id) ===
+              index,
+        );
 
         return (
           <Form className={styles.form} noValidate>
@@ -177,10 +257,14 @@ export default function AddDiaryEntryForm({
                   </svg>
                 </button>
 
-                {isEmotionMenuOpen && !emotionsQuery.isError && (
-                  <div id={emotionMenuId} className={styles.emotionMenu}>
-                    {emotionsQuery.data?.length ? (
-                      emotionsQuery.data.map((emotion) => (
+                {isEmotionMenuOpen && emotionsQuery.data && (
+                  <div
+                    id={emotionMenuId}
+                    className={styles.emotionMenu}
+                    ref={emotionMenuRef}
+                  >
+                    {emotions.length ? (
+                      emotions.map((emotion) => (
                         <label
                           key={emotion._id}
                           className={styles.emotionOption}
@@ -189,18 +273,48 @@ export default function AddDiaryEntryForm({
                             type="checkbox"
                             name="emotions"
                             value={emotion._id}
+                            className={styles.emotionCheckbox}
                             disabled={isBusy}
                           />
+                          <span className={styles.checkboxBox} aria-hidden="true">
+                            <svg
+                              className={styles.checkmark}
+                              viewBox="0 0 18 18"
+                            >
+                              <path d="m4 9 3.2 3.2L14 5.5" />
+                            </svg>
+                          </span>
                           <span>{emotion.title}</span>
                         </label>
                       ))
                     ) : (
                       <p className={styles.hint}>Немає доступних категорій.</p>
                     )}
+                    {hasNextPage && !isFetchNextPageError && (
+                      <div
+                        ref={loadMoreRef}
+                        className={styles.loadMore}
+                        aria-hidden="true"
+                      />
+                    )}
+                    {isFetchingNextPage && (
+                      <p className={styles.hint} role="status">
+                        Завантаження категорій...
+                      </p>
+                    )}
+                    {isFetchNextPageError && (
+                      <button
+                        type="button"
+                        className={styles.loadMoreButton}
+                        onClick={() => void fetchNextPage({ cancelRefetch: false })}
+                      >
+                        Не вдалося завантажити. Спробувати ще раз
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
-              {emotionsQuery.isError && (
+              {emotionsQuery.isLoadingError && (
                 <p className={styles.error} role="alert">
                   Не вдалося завантажити категорії.
                 </p>
@@ -243,7 +357,9 @@ export default function AddDiaryEntryForm({
                 type="submit"
                 className={styles.submitButton}
                 disabled={
-                  isBusy || emotionsQuery.isPending || emotionsQuery.isError
+                  isBusy ||
+                  emotionsQuery.isPending ||
+                  emotionsQuery.isLoadingError
                 }
               >
                 {isBusy ? "Збереження..." : "Зберегти"}
