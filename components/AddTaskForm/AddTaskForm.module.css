@@ -66,27 +66,30 @@
   width: fit-content;
   max-width: 100%;
   padding: 12px;
-  border: 1px solid var(--color-scheme-border);
+  border: 1px solid var(--color-neutral-light);
   border-radius: 12px;
-  background: var(--color-scheme-background);
-  color: var(--color-scheme-text);
+  background: var(--color-white);
+  color: var(--color-neutral-darkest);
 }
 
-.calendar {
-  --rdp-accent-color: var(--color-scheme-text);
-  --rdp-accent-background-color: var(--color-scheme-foreground-alt);
+/* Match ProfileEditForm. Increase specificity over the DayPicker stylesheet. */
+.calendar:global(.rdp-root) {
+  --rdp-accent-color: var(--color-neutral-darkest, #000);
+  --rdp-accent-background-color: var(--color-neutral-lightest, #f2f2f2);
   --rdp-day-width: clamp(26px, 8vw, 36px);
   --rdp-day-height: 36px;
   --rdp-day_button-width: var(--rdp-day-width);
   --rdp-day_button-height: var(--rdp-day-height);
   --rdp-day_button-border-radius: 8px;
-  --rdp-selected-border: 1px solid var(--color-scheme-text);
+  --rdp-selected-border: 1px solid var(--color-neutral-darkest, #000);
   --rdp-disabled-opacity: 0.3;
   --rdp-nav_button-width: 28px;
   --rdp-nav_button-height: 28px;
   --rdp-nav-height: 36px;
+
   font-family: var(--font-family);
   font-size: 14px;
+  color: var(--color-neutral-darkest, #000);
 }
 
 .calendar :global(.rdp-caption_label) {
@@ -98,14 +101,24 @@
   font-size: 12px;
 }
 
+.calendar :global(.rdp-chevron) {
+  fill: var(--color-neutral-darkest, #000);
+}
+
+.calendar :global(.rdp-today):not(:global(.rdp-outside)) {
+  color: var(--color-neutral-darkest, #000);
+}
+
 .calendar :global(.rdp-selected) :global(.rdp-day_button) {
-  background: var(--color-scheme-accent);
-  color: var(--color-scheme-text);
+  background: var(--color-pastel-pink-light);
+  color: var(--color-neutral-darkest, #000);
+  border: 1px solid var(--color-neutral-darkest, #000);
+  border-radius: 8px;
   font-weight: 700;
 }
 
 .calendar :global(.rdp-day_button):not(:disabled):hover {
-  background: var(--color-scheme-foreground-alt);
+  background: var(--color-neutral-lightest);
 }
 
 .calendar :global(.rdp-day_button):disabled {
@@ -114,7 +127,7 @@
 
 .dateTrigger:focus-visible,
 .calendar button:focus-visible {
-  outline: 2px solid var(--color-scheme-text);
+  outline: 2px solid var(--color-neutral-darkest, #000);
   outline-offset: 2px;
 }
 
