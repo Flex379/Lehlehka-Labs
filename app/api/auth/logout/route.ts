@@ -2,45 +2,54 @@ import { NextResponse } from "next/server";
 import { api } from "@/lib/api/api";
 import axios from "axios";
 
-export async function POST(request: Request) {
-  try {
-    const cookie = request.headers.get("cookie");
+function clearAuthCookies(response: NextResponse) {
+  response.cookies.delete("accessToken");
+  response.cookies.delete("refreshToken");
+  return response;
+}
 
-    const response = await api.post(
+export async function POST(request: Request) {
+  const cookie = request.headers.get("cookie") ?? "";
+
+  try {
+    const backendResponse = await api.post(
       "/auth/logout",
       {},
       {
         headers: {
-          Cookie: cookie ?? "",
+          Cookie: cookie,
         },
       },
     );
 
-    const nextResponse =
-      response.status === 204
+    const response =
+      backendResponse.status === 204
         ? new NextResponse(null, { status: 204 })
-        : NextResponse.json(response.data, {
-            status: response.status,
+        : NextResponse.json(backendResponse.data, {
+            status: backendResponse.status,
           });
 
-    const setCookies = response.headers["set-cookie"];
-
-    setCookies?.forEach((cookie) => {
-      nextResponse.headers.append("Set-Cookie", cookie);
+    backendResponse.headers["set-cookie"]?.forEach((item) => {
+      response.headers.append("Set-Cookie", item);
     });
 
-    return nextResponse;
+    return clearAuthCookies(response);
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      return NextResponse.json(
+      const response = NextResponse.json(
         error.response?.data ?? { message: "Logout failed" },
         { status: error.response?.status ?? 500 },
       );
+
+      error.response?.headers?.["set-cookie"]?.forEach((item) => {
+        response.headers.append("Set-Cookie", item);
+      });
+
+      return clearAuthCookies(response);
     }
 
-    return NextResponse.json(
-      { message: "Internal server error" },
-      { status: 500 },
+    return clearAuthCookies(
+      NextResponse.json({ message: "Internal server error" }, { status: 500 }),
     );
   }
 }

@@ -1,14 +1,22 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { api } from "@/lib/api/api";
 import axios from "axios";
 
-export async function GET(request: Request) {
-  try {
-    const cookie = request.headers.get("cookie");
+export async function GET(request: NextRequest) {
+  const refreshToken = request.cookies.get("refreshToken")?.value;
 
+  // Если Refresh Token отсутствует, обновлять сессию невозможно.
+  if (!refreshToken) {
+    return NextResponse.json(
+      { message: "Refresh token not found" },
+      { status: 401 },
+    );
+  }
+
+  try {
     const response = await api.get("/auth/session", {
       headers: {
-        Cookie: cookie ?? "",
+        Cookie: request.headers.get("cookie") ?? "",
       },
     });
 
@@ -16,9 +24,7 @@ export async function GET(request: Request) {
       status: response.status,
     });
 
-    const setCookies = response.headers["set-cookie"];
-
-    setCookies?.forEach((cookie) => {
+    response.headers["set-cookie"]?.forEach((cookie) => {
       nextResponse.headers.append("Set-Cookie", cookie);
     });
 
@@ -26,13 +32,11 @@ export async function GET(request: Request) {
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const nextResponse = NextResponse.json(
-        error.response?.data ?? { message: "Session check failed" },
+        error.response?.data ?? { message: "Session refresh failed" },
         { status: error.response?.status ?? 500 },
       );
 
-      const setCookies = error.response?.headers?.["set-cookie"];
-
-      setCookies?.forEach((cookie) => {
+      error.response?.headers?.["set-cookie"]?.forEach((cookie) => {
         nextResponse.headers.append("Set-Cookie", cookie);
       });
 
