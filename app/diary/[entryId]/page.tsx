@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import DiaryEntryDetails from "@/components/DiaryEntryDetails/DiaryEntryDetails";
 import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
@@ -14,7 +14,14 @@ import styles from "./page.module.css";
 
 export default function DiaryEntryPage() {
   const { entryId } = useParams<{ entryId: string }>();
-  const { data, isLoading, isError } = useDiaryEntries();
+  const {
+    entries,
+    isLoading,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useDiaryEntries();
   const [editingEntry, setEditingEntry] = useState<DiaryEntry | null>(null);
   const [deletingEntry, setDeletingEntry] = useState<DiaryEntry | null>(null);
   const router = useRouter();
@@ -31,15 +38,22 @@ export default function DiaryEntryPage() {
       },
     });
   };
-  const entry = data?.diaryNotes.find((item) => item._id === entryId);
+  const entry = entries.find((item) => item._id === entryId);
+  const isSearching = !entry && !isError && (isLoading || Boolean(hasNextPage));
+
+  useEffect(() => {
+    if (!entry && hasNextPage && !isFetchingNextPage && !isError) {
+      void fetchNextPage();
+    }
+  }, [entry, hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
 
   return (
     <main className={styles.page}>
-      {isLoading && <p>Завантаження...</p>}
+      {isSearching && <p>Завантаження...</p>}
 
-      {!isLoading && isError && <p>Не вдалося завантажити запис.</p>}
+      {!entry && isError && <p>Не вдалося завантажити запис.</p>}
 
-      {!isLoading && !isError && !entry && <p>Запис не знайдено.</p>}
+      {!entry && !isSearching && !isError && <p>Запис не знайдено.</p>}
 
       {entry && (
         <DiaryEntryDetails
