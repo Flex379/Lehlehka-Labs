@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import styles from "./AuthLayout.module.css";
+import Link from "next/link";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -16,7 +17,7 @@ export default function AuthLayout({
   return (
     <main className={styles.container}>
       <section className={styles.formSection}>
-        <div className={styles.logo}>
+        <Link href="/" className={styles.logo}>
           <Image
             src="/lehlehkaLogo.svg"
             alt="Lehlehka"
@@ -24,7 +25,7 @@ export default function AuthLayout({
             height={40}
             priority
           />
-        </div>
+        </Link>
 
         <div className={styles.formWrapper}>{children}</div>
       </section>
