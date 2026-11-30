@@ -1,54 +1,71 @@
 import { NextResponse } from "next/server";
 import axios from "axios";
+
 import { api } from "@/lib/api/api";
+import { withSessionRefresh } from "@/lib/api/withSessionRefresh";
+
+function createResponse(data: unknown, status: number, cookies: string[] = []) {
+  const response = NextResponse.json(data, { status });
+
+  cookies.forEach((cookie) => {
+    response.headers.append("Set-Cookie", cookie);
+  });
+
+  return response;
+}
+
+function handleError(error: unknown, message: string) {
+  if (axios.isAxiosError(error)) {
+    return NextResponse.json(error.response?.data ?? { message }, {
+      status: error.response?.status ?? 500,
+    });
+  }
+
+  return NextResponse.json(
+    { message: "Internal server error" },
+    { status: 500 },
+  );
+}
 
 export async function GET(request: Request) {
   try {
-    const url = new URL(request.url);
-    const response = await api.get("/tasks", {
-      params: Object.fromEntries(url.searchParams.entries()),
-      headers: {
-        Cookie: request.headers.get("cookie") ?? "",
-      },
-    });
+    const cookie = request.headers.get("cookie") ?? "";
+    const { searchParams } = new URL(request.url);
 
-    return NextResponse.json(response.data, { status: response.status });
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      return NextResponse.json(
-        error.response?.data ?? { message: "Failed to get tasks" },
-        { status: error.response?.status ?? 500 },
-      );
-    }
-
-    return NextResponse.json(
-      { message: "Internal server error" },
-      { status: 500 },
+    const { response, setCookies } = await withSessionRefresh(
+      cookie,
+      (updatedCookie) =>
+        api.get("/tasks", {
+          params: Object.fromEntries(searchParams.entries()),
+          headers: {
+            Cookie: updatedCookie,
+          },
+        }),
     );
+
+    return createResponse(response.data, response.status, setCookies);
+  } catch (error) {
+    return handleError(error, "Failed to get tasks");
   }
 }
 
 export async function POST(request: Request) {
   try {
+    const cookie = request.headers.get("cookie") ?? "";
     const body = await request.json();
-    const response = await api.post("/tasks", body, {
-      headers: {
-        Cookie: request.headers.get("cookie") ?? "",
-      },
-    });
 
-    return NextResponse.json(response.data, { status: response.status });
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      return NextResponse.json(
-        error.response?.data ?? { message: "Failed to create task" },
-        { status: error.response?.status ?? 500 },
-      );
-    }
-
-    return NextResponse.json(
-      { message: "Internal server error" },
-      { status: 500 },
+    const { response, setCookies } = await withSessionRefresh(
+      cookie,
+      (updatedCookie) =>
+        api.post("/tasks", body, {
+          headers: {
+            Cookie: updatedCookie,
+          },
+        }),
     );
+
+    return createResponse(response.data, response.status, setCookies);
+  } catch (error) {
+    return handleError(error, "Failed to create task");
   }
 }
