@@ -16,12 +16,12 @@ import { useAuthStore } from "@/lib/store/authStore";
 
 export default function DiaryPage() {
   const user = useAuthStore((state) => state.user);
-  const { data, isLoading, isError } = useDiaryEntries();
+  const { entries, isLoading, isError } = useDiaryEntries();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingEntry, setEditingEntry] = useState<DiaryEntry | null>(null);
   const [deletingEntry, setDeletingEntry] = useState<DiaryEntry | null>(null);
 
-  const entries = data?.diaryNotes ?? [];
+  const hasLoadError = isError && entries.length === 0;
   const selectedEntry =
     entries.find((entry) => entry._id === selectedId) ?? entries[0] ?? null;
 
@@ -50,7 +50,7 @@ export default function DiaryPage() {
           <DiaryList onSelectEntry={(entry) => setSelectedId(entry._id)} />
         </div>
 
-        {!isLoading && !isError && (
+        {!isLoading && !hasLoadError && (
           <div className={styles.detailsColumn}>
             <DiaryEntryDetails
               entry={selectedEntry}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DiaryEntryCard from "@/components/DiaryEntryCard/DiaryEntryCard";
 import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
 import type { DiaryEntry } from "@/types/diary";
@@ -12,10 +12,31 @@ interface DiaryListProps {
 }
 
 export default function DiaryList({ onSelectEntry }: DiaryListProps) {
-  const { data, isLoading, isError: hasError } = useDiaryEntries();
+  const {
+    entries,
+    isLoading,
+    isError,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    hasNextPage,
+    fetchNextPage,
+  } = useDiaryEntries();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const loadMoreRef = useRef<HTMLLIElement>(null);
 
-  const entries = data?.diaryNotes ?? [];
+  const hasLoadError = isError && entries.length === 0;
+
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (!target || !hasNextPage || isFetching || isFetchNextPageError) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) void fetchNextPage({ cancelRefetch: false });
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage]);
 
   return (
     <section className={styles.list}>
@@ -37,21 +58,35 @@ export default function DiaryList({ onSelectEntry }: DiaryListProps) {
 
       {isLoading && <p className={styles.status}>Завантаження...</p>}
 
-      {!isLoading && hasError && (
+      {!isLoading && hasLoadError && (
         <p className={styles.status}>Не вдалося завантажити записи.</p>
       )}
 
-      {!isLoading && !hasError && entries.length === 0 && (
+      {!isLoading && !hasLoadError && entries.length === 0 && (
         <p className={styles.status}>Наразі записи у щоденнику відсутні.</p>
       )}
 
-      {!isLoading && !hasError && entries.length > 0 && (
+      {!isLoading && entries.length > 0 && (
         <ul className={styles.items}>
           {entries.map((entry) => (
             <li key={entry._id}>
               <DiaryEntryCard entry={entry} onSelect={onSelectEntry} />
             </li>
           ))}
+
+          {hasNextPage && (
+            <li ref={loadMoreRef} className={styles.loadMore} aria-hidden="true" />
+          )}
+
+          {isFetchingNextPage && (
+            <li className={styles.status}>Завантаження...</li>
+          )}
+
+          {isFetchNextPageError && (
+            <li className={styles.status} role="alert">
+              Не вдалося завантажити наступні записи.
+            </li>
+          )}
         </ul>
       )}
 
