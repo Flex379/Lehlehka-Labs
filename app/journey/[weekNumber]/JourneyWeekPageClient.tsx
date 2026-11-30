@@ -90,7 +90,7 @@ export default function JourneyWeekPageClient({
         selectedWeek={weekNumber}
         onSelectWeek={(nextWeek) => router.push(`/journey/${nextWeek}`)}
       />
-      <JourneyDetails key={weekNumber} weekNumber={weekNumber} />
+      <JourneyDetails weekNumber={weekNumber} />
     </main>
   );
 }

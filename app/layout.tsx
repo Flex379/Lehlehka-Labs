@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 import Layout from "@/components/Layout/Layout";
 import AuthProvider from "@/components/AuthProvider/AuthProvider";
 import TanStackProvider from "@/components/TanStackProvider/TanStackProvider";
+import { JourneyTabProvider } from "@/components/Journey/JourneyTabProvider";
 
 const lato = localFont({
   src: [
@@ -66,9 +67,11 @@ export default function RootLayout({ children }: LayoutProps) {
       <body>
         <Toaster position="top-right" />
         <TanStackProvider>
-          <AuthProvider>
-            <Layout>{children}</Layout>
-          </AuthProvider>
+          <JourneyTabProvider>
+            <AuthProvider>
+              <Layout>{children}</Layout>
+            </AuthProvider>
+          </JourneyTabProvider>
         </TanStackProvider>
       </body>
     </html>
