@@ -3,7 +3,7 @@ export interface User {
   name: string;
   email: string;
   avatarUrl: string;
-  dueDate?: string;
+  dueDate?: string | null;
   babyGender?: "girl" | "boy" | "unknown";
   theme?: "light" | "pink" | "blue";
 }

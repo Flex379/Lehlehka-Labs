@@ -2,13 +2,14 @@
 
 import ProfileAvatar from "@/components/ProfileAvatar/ProfileAvatar";
 import ProfileEditForm from "@/components/ProfileEditForm/ProfileEditForm";
-import { useCurrentUser } from "@/lib/hooks/useCurrentUser";
+import { useAuthStore } from "@/lib/store/authStore";
 import styles from "./page.module.css";
 
 export default function ProfilePage() {
-  const { data: user, isLoading, isError } = useCurrentUser();
+  const user = useAuthStore((state) => state.user);
+  const isAuthChecked = useAuthStore((state) => state.isAuthChecked);
 
-  if (isLoading) {
+  if (!isAuthChecked) {
     return (
       <main className={styles.profilePage}>
         <p className={styles.status}>Завантаження профілю...</p>
@@ -16,7 +17,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (isError || !user) {
+  if (!user) {
     return (
       <main className={styles.profilePage}>
         <p className={styles.status}>

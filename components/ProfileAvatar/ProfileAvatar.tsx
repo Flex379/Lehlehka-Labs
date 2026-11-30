@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { uploadAvatar } from "@/lib/api/clientApi";
-import { CURRENT_USER_QUERY_KEY } from "@/lib/hooks/useCurrentUser";
+import { useAuthStore } from "@/lib/store/authStore";
 
 import styles from "./ProfileAvatar.module.css";
 
@@ -21,7 +20,8 @@ export default function ProfileAvatar({
   avatarUrl,
 }: ProfileAvatarProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
 
   const [preview, setPreview] = useState<string | null>(avatarUrl);
   const [isUploading, setIsUploading] = useState(false);
@@ -59,11 +59,9 @@ export default function ProfileAvatar({
     setIsUploading(true);
 
     try {
-      await uploadAvatar(file);
+      const data: { avatarUrl: string } = await uploadAvatar(file);
 
-      await queryClient.invalidateQueries({
-        queryKey: CURRENT_USER_QUERY_KEY,
-      });
+      if (user) setUser({ ...user, avatarUrl: data.avatarUrl });
     } catch {
       setPreview(avatarUrl);
       setErrorMessage("Не вдалося завантажити фото. Спробуйте ще раз.");

@@ -3,7 +3,6 @@
 import { updateMe, uploadAvatar } from "@/lib/api/clientApi";
 import { Field, Form, Formik, useFormikContext } from "formik";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { uk } from "react-day-picker/locale";
@@ -13,7 +12,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { onboardingSchema } from "./validationSchema";
-import { CURRENT_USER_QUERY_KEY } from "@/lib/hooks/useCurrentUser";
+import { useAuthStore } from "@/lib/store/authStore";
+import type { User } from "@/types/user";
 import css from "./OnboardingForm.module.css";
 
 type OnboardingFormValues = {
@@ -148,7 +148,8 @@ function GenderDropdown() {
 
 export default function OnboardingForm() {
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -160,12 +161,13 @@ export default function OnboardingForm() {
 
   const handleSubmit = async (values: OnboardingFormValues) => {
     try {
-      await updateMe({
+      const updatedUser: User = await updateMe({
         ...(values.babyGender && {
           babyGender: values.babyGender,
         }),
         dueDate: values.dueDate,
       });
+      setUser(updatedUser);
       router.push("/");
     } catch {
       toast.error("Не вдалося зберегти дані. Спробуйте ще раз.");
@@ -213,10 +215,8 @@ export default function OnboardingForm() {
               setIsAvatarUploading(true);
 
               try {
-                await uploadAvatar(file);
-                await queryClient.invalidateQueries({
-                  queryKey: CURRENT_USER_QUERY_KEY,
-                });
+                const data: { avatarUrl: string } = await uploadAvatar(file);
+                if (user) setUser({ ...user, avatarUrl: data.avatarUrl });
                 await setFieldValue("avatar", file);
                 toast.success("Фото успішно завантажено.");
               } catch {
