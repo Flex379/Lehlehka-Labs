@@ -5,6 +5,10 @@ const API_URL =
 
 const AUTH_ROUTES = ["/auth/login", "/auth/register"];
 
+function isPublicRoute(pathname: string): boolean {
+  return pathname === "/" || AUTH_ROUTES.includes(pathname);
+}
+
 function isTokenExpired(token?: string): boolean {
   if (!token) return true;
 
@@ -40,6 +44,7 @@ function redirectToLogin(request: NextRequest) {
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  const isPublic = isPublicRoute(pathname);
   const isAuthRoute = AUTH_ROUTES.includes(pathname);
 
   const accessToken = request.cookies.get("accessToken")?.value;
@@ -57,9 +62,9 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Нет Refresh Token — пользователь не авторизован.
+  // Нет Refresh Token.
   if (!refreshToken) {
-    return isAuthRoute ? NextResponse.next() : redirectToLogin(request);
+    return isPublic ? NextResponse.next() : redirectToLogin(request);
   }
 
   try {
@@ -72,7 +77,7 @@ export default async function proxy(request: NextRequest) {
     });
 
     if (!refreshResponse.ok) {
-      return isAuthRoute ? NextResponse.next() : redirectToLogin(request);
+      return isPublic ? NextResponse.next() : redirectToLogin(request);
     }
 
     const setCookies = refreshResponse.headers.getSetCookie();
@@ -82,7 +87,7 @@ export default async function proxy(request: NextRequest) {
     );
 
     if (!hasNewAccessToken) {
-      return isAuthRoute ? NextResponse.next() : redirectToLogin(request);
+      return isPublic ? NextResponse.next() : redirectToLogin(request);
     }
 
     const response = isAuthRoute
@@ -96,7 +101,7 @@ export default async function proxy(request: NextRequest) {
 
     return response;
   } catch {
-    return isAuthRoute ? NextResponse.next() : redirectToLogin(request);
+    return isPublic ? NextResponse.next() : redirectToLogin(request);
   }
 }
 
