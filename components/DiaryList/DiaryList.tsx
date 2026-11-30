@@ -19,7 +19,7 @@ export default function DiaryList({ onSelectEntry }: DiaryListProps) {
 
   return (
     <section className={styles.list}>
-      <h1 className="sr-only">Щоденник</h1>
+      <h2 className="sr-only">Щоденник</h2>
 
       <div className={styles.header}>
         <h2 className={styles.title}>Ваші записи</h2>
