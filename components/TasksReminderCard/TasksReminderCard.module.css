@@ -97,6 +97,34 @@
   }
 }
 
+@supports not selector(::-webkit-scrollbar) {
+  .content {
+    scrollbar-color: var(--color-scheme-accent) var(--color-neutral-light);
+    scrollbar-width: thin;
+  }
+}
+
+.content::-webkit-scrollbar {
+  width: 10px;
+}
+
+.content::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    transparent 1px,
+    var(--color-neutral-light) 1px 9px,
+    transparent 9px
+  );
+}
+
+.content::-webkit-scrollbar-thumb {
+  min-height: 56px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-scheme-accent);
+}
+
 .error {
   color: var(--color-red);
 }
