@@ -3,7 +3,7 @@
 import { updateMe, uploadAvatar } from "@/lib/api/clientApi";
 import { Field, Form, Formik, useFormikContext } from "formik";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { uk } from "react-day-picker/locale";
 import "react-day-picker/style.css";
@@ -155,6 +155,14 @@ export default function OnboardingForm() {
   const displayedAvatar = avatarPreview || user?.avatarUrl || null;
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
+  useEffect(() => {
+    return () => {
+      if (avatarPreview?.startsWith("blob:")) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
+
   const id = useId();
   const dateId = `${id}-due-date`;
   const calendarId = `${id}-calendar`;
@@ -219,6 +227,7 @@ export default function OnboardingForm() {
               try {
                 const data: { avatarUrl: string } = await uploadAvatar(file);
                 if (user) setUser({ ...user, avatarUrl: data.avatarUrl });
+                setAvatarPreview(data.avatarUrl);
                 await setFieldValue("avatar", file);
                 toast.success("Фото успішно завантажено.");
               } catch {
@@ -243,7 +252,7 @@ export default function OnboardingForm() {
                         width={164}
                         height={164}
                         className={css.avatarImage}
-                        unoptimized
+                        unoptimized={displayedAvatar.startsWith("blob:")}
                       />
                     ) : (
                       <svg
