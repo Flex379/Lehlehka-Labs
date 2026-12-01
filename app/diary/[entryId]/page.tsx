@@ -1,84 +1,35 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import DiaryEntryDetails from "@/components/DiaryEntryDetails/DiaryEntryDetails";
-import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
-import ConfirmationModal from "@/components/ConfirmationModal/ConfirmationModal";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getDiary } from "@/lib/api/serverApi";
 import {
-  useDeleteDiaryEntry,
-  useDiaryEntries,
-} from "@/lib/hooks/useDiaryEntries";
-import type { DiaryEntry } from "@/types/diary";
-import styles from "./page.module.css";
+  createDiaryQueryClient,
+  DIARY_PARAMS,
+  DIARY_QUERY_KEY,
+  getNextDiaryPage,
+} from "@/lib/queries/diary";
+import type { DiaryListResponse } from "@/types/diary";
+import DiaryEntryPageClient from "./DiaryEntryPageClient";
 
-export default function DiaryEntryPage() {
-  const { entryId } = useParams<{ entryId: string }>();
-  const {
-    entries,
-    isLoading,
-    isError,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-  } = useDiaryEntries();
-  const [editingEntry, setEditingEntry] = useState<DiaryEntry | null>(null);
-  const [deletingEntry, setDeletingEntry] = useState<DiaryEntry | null>(null);
-  const router = useRouter();
+interface DiaryEntryPageProps {
+  params: Promise<{ entryId: string }>;
+}
 
-  const deleteMutation = useDeleteDiaryEntry();
+export default async function DiaryEntryPage({ params }: DiaryEntryPageProps) {
+  const { entryId } = await params;
+  const queryClient = createDiaryQueryClient();
 
-  const handleConfirmDelete = () => {
-    if (!deletingEntry || deleteMutation.isPending) return;
-
-    deleteMutation.mutate(deletingEntry._id, {
-      onSuccess: () => {
-        setDeletingEntry(null);
-        router.push("/diary");
-      },
-    });
-  };
-  const entry = entries.find((item) => item._id === entryId);
-  const isSearching = !entry && !isError && (isLoading || Boolean(hasNextPage));
-
-  useEffect(() => {
-    if (!entry && hasNextPage && !isFetchingNextPage && !isError) {
-      void fetchNextPage();
-    }
-  }, [entry, hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
+  await queryClient
+    .infiniteQuery({
+      queryKey: DIARY_QUERY_KEY,
+      initialPageParam: 1,
+      queryFn: ({ pageParam }): Promise<DiaryListResponse> =>
+        getDiary({ ...DIARY_PARAMS, page: pageParam }),
+      getNextPageParam: getNextDiaryPage,
+    })
+    .catch(() => undefined);
 
   return (
-    <main className={styles.page}>
-      {isSearching && <p>Завантаження...</p>}
-
-      {!entry && isError && <p>Не вдалося завантажити запис.</p>}
-
-      {!entry && !isSearching && !isError && <p>Запис не знайдено.</p>}
-
-      {entry && (
-        <DiaryEntryDetails
-          entry={entry}
-          onEdit={setEditingEntry}
-          onDelete={setDeletingEntry}
-        />
-      )}
-
-      {editingEntry && (
-        <AddDiaryEntryModal
-          initialEntry={editingEntry}
-          onClose={() => setEditingEntry(null)}
-        />
-      )}
-
-      {deletingEntry && (
-        <ConfirmationModal
-          title={`Видалити запис «${deletingEntry.title}»?`}
-          confirmButtonText="Видалити"
-          cancelButtonText="Скасувати"
-          onConfirm={handleConfirmDelete}
-          onCancel={() => setDeletingEntry(null)}
-        />
-      )}
-    </main>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <DiaryEntryPageClient entryId={entryId} />
+    </HydrationBoundary>
   );
 }
