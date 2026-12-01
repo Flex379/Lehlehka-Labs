@@ -6,6 +6,7 @@ interface AuthStore {
   isAuthenticated: boolean;
   isAuthChecked: boolean;
   setUser: (user: User) => void;
+  setAuthChecked: () => void;
   clearIsAuthenticated: () => void;
 }
 
@@ -16,6 +17,10 @@ export const useAuthStore = create<AuthStore>()((setStore) => ({
 
   setUser: (user) => {
     setStore({ user, isAuthenticated: true, isAuthChecked: true });
+  },
+
+  setAuthChecked: () => {
+    setStore({ isAuthChecked: true });
   },
 
   clearIsAuthenticated: () => {

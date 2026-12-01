@@ -265,7 +265,8 @@
   text-align: center;
 }
 
-.error button {
+.error button,
+.error a {
   padding: 9px 16px;
   border: 0;
   border-radius: 999px;

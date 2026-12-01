@@ -16,6 +16,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   const pathname = usePathname();
 
   const setUser = useAuthStore((state) => state.setUser);
+  const setAuthChecked = useAuthStore((state) => state.setAuthChecked);
   const clearIsAuthenticated = useAuthStore(
     (state) => state.clearIsAuthenticated,
   );
@@ -39,16 +40,13 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       } catch (error) {
         if (!isMounted) return;
 
-        if (
-          axios.isAxiosError(error) &&
-          [401, 403].includes(error.response?.status ?? 0)
-        ) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
           clearIsAuthenticated();
           return;
         }
 
         console.error("Auth initialization failed:", error);
-        clearIsAuthenticated();
+        setAuthChecked();
       }
     };
 
@@ -57,7 +55,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     return () => {
       isMounted = false;
     };
-  }, [pathname, setUser, clearIsAuthenticated]);
+  }, [pathname, setUser, setAuthChecked, clearIsAuthenticated]);
 
   return children;
 };

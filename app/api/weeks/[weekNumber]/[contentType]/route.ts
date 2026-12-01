@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import axios from "axios";
 import { api } from "@/lib/api/api";
+import { sessionProxy } from "@/lib/api/sessionProxy";
 
 interface RouteContext {
   params: Promise<{ weekNumber: string; contentType: string }>;
@@ -19,25 +19,12 @@ export async function GET(request: Request, { params }: RouteContext) {
     return NextResponse.json({ message: "Invalid week request" }, { status: 400 });
   }
 
-  try {
-    const response = await api.get(`/weeks/${week}/${contentType}`, {
-      headers: {
-        Cookie: request.headers.get("cookie") ?? "",
-      },
-    });
-
-    return NextResponse.json(response.data, { status: response.status });
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      return NextResponse.json(
-        error.response?.data ?? { message: "Failed to get week details" },
-        { status: error.response?.status ?? 500 },
-      );
-    }
-
-    return NextResponse.json(
-      { message: "Internal server error" },
-      { status: 500 },
-    );
-  }
+  return sessionProxy(
+    request,
+    (cookie) =>
+      api.get(`/weeks/${week}/${contentType}`, {
+        headers: { Cookie: cookie },
+      }),
+    "Failed to get week details",
+  );
 }

@@ -7,10 +7,13 @@ export async function GET(request: NextRequest) {
 
   // Если Refresh Token отсутствует, обновлять сессию невозможно.
   if (!refreshToken) {
-    return NextResponse.json(
+    const response = NextResponse.json(
       { message: "Refresh token not found" },
       { status: 401 },
     );
+    response.cookies.delete("accessToken");
+    response.cookies.delete("refreshToken");
+    return response;
   }
 
   try {
@@ -39,6 +42,11 @@ export async function GET(request: NextRequest) {
       error.response?.headers?.["set-cookie"]?.forEach((cookie) => {
         nextResponse.headers.append("Set-Cookie", cookie);
       });
+
+      if (error.response?.status === 401) {
+        nextResponse.cookies.delete("accessToken");
+        nextResponse.cookies.delete("refreshToken");
+      }
 
       return nextResponse;
     }

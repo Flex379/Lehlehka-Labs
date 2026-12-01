@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
 import { getBabyWeek, getMomWeek } from "@/lib/api/clientApi";
 import { journeyQueryKeys, journeyQueryOptions } from "@/lib/queries/journey";
@@ -30,6 +32,10 @@ export default function JourneyDetails({ weekNumber }: JourneyDetailsProps) {
   const isFetching =
     activeTab === "baby" ? babyQuery.isFetching : momQuery.isFetching;
   const isError = activeTab === "baby" ? babyQuery.isError : momQuery.isError;
+  const activeError =
+    activeTab === "baby" ? babyQuery.error : momQuery.error;
+  const isUnauthorized =
+    axios.isAxiosError(activeError) && activeError.response?.status === 401;
 
   return (
     <section className={styles.details} aria-label="Інформація про цей тиждень">
@@ -74,17 +80,26 @@ export default function JourneyDetails({ weekNumber }: JourneyDetailsProps) {
 
         {!isFetching && isError && (
           <div className={styles.error} role="alert">
-            <p>Не вдалося завантажити інформацію за цей тиждень.</p>
-            <button
-              type="button"
-              onClick={() =>
-                activeTab === "baby"
-                  ? babyQuery.refetch()
-                  : momQuery.refetch()
-              }
-            >
-              Спробувати ще раз
-            </button>
+            {isUnauthorized ? (
+              <>
+                <p>Сесія завершилася. Увійдіть, щоб переглянути подорож.</p>
+                <Link href="/auth/login">Увійти</Link>
+              </>
+            ) : (
+              <>
+                <p>Не вдалося завантажити інформацію за цей тиждень.</p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    activeTab === "baby"
+                      ? babyQuery.refetch()
+                      : momQuery.refetch()
+                  }
+                >
+                  Спробувати ще раз
+                </button>
+              </>
+            )}
           </div>
         )}
 
