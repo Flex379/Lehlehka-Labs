@@ -10,7 +10,13 @@ const Header = ({ onOpenMenu }: HeaderProps) => {
   return (
     <header className={css.header}>
       <Link href="/">
-        <Image src="/lehlehkaLogo.svg" alt="Лелека" width={84} height={36} />
+        <Image
+          src="/lehlehkaLogo.svg"
+          alt="Лелека"
+          width={84}
+          height={36}
+          loading="eager"
+        />
       </Link>
 
       <button

@@ -5,6 +5,7 @@ import axios from "axios";
 function clearAuthCookies(response: NextResponse) {
   response.cookies.delete("accessToken");
   response.cookies.delete("refreshToken");
+
   return response;
 }
 
@@ -36,6 +37,12 @@ export async function POST(request: Request) {
     return clearAuthCookies(response);
   } catch (error) {
     if (axios.isAxiosError(error)) {
+      // Если Access Token уже отсутствует,
+      // завершаем локальный выход без ошибки для клиента.
+      if (error.response?.status === 401) {
+        return clearAuthCookies(new NextResponse(null, { status: 204 }));
+      }
+
       const response = NextResponse.json(
         error.response?.data ?? { message: "Logout failed" },
         { status: error.response?.status ?? 500 },

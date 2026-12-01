@@ -23,7 +23,7 @@ export default function AuthLayout({
             alt="Lehlehka"
             width={120}
             height={40}
-            priority
+            loading="eager"
           />
         </Link>
 

@@ -81,6 +81,7 @@ export default function ProfileAvatar({
             fill
             unoptimized
             className={styles.avatarImage}
+            loading="eager"
           />
         ) : (
           <span className={styles.avatarPlaceholder}>

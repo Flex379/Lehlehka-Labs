@@ -81,6 +81,7 @@ const SideBar = ({ isOpen, onClose }: SideBarProps) => {
               alt="Лелека"
               width={105}
               height={45}
+              loading="eager"
             />
           </Link>
 

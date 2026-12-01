@@ -38,6 +38,49 @@ interface SessionRequestResult<T> {
   setCookies: string[];
 }
 
+// Один refresh-запрос на одну и ту же пользовательскую сессию.
+const refreshRequests = new Map<string, Promise<string[]>>();
+
+function refreshSession(cookie: string): Promise<string[]> {
+  const existingRequest = refreshRequests.get(cookie);
+
+  if (existingRequest) {
+    return existingRequest;
+  }
+
+  const request = api
+    .get("/auth/session", {
+      headers: {
+        Cookie: cookie,
+      },
+    })
+    .then((response) => {
+      const header = response.headers["set-cookie"];
+      const setCookies = Array.isArray(header)
+        ? header
+        : header
+          ? [header]
+          : [];
+
+      const hasNewAccessToken = setCookies.some((item) =>
+        /^accessToken=/i.test(item),
+      );
+
+      if (!hasNewAccessToken) {
+        throw new Error("Session refresh succeeded without a new accessToken");
+      }
+
+      return setCookies;
+    })
+    .finally(() => {
+      refreshRequests.delete(cookie);
+    });
+
+  refreshRequests.set(cookie, request);
+
+  return request;
+}
+
 export async function withSessionRefresh<T>(
   cookie: string,
   makeRequest: (cookie: string) => Promise<AxiosResponse<T>>,
@@ -55,24 +98,7 @@ export async function withSessionRefresh<T>(
     }
   }
 
-  // Access Token истёк или отсутствует.
-  // Пытаемся обновить пару токенов через Refresh Token.
-  const sessionResponse = await api.get("/auth/session", {
-    headers: {
-      Cookie: cookie,
-    },
-  });
-
-  const setCookies = sessionResponse.headers["set-cookie"] ?? [];
-
-  const hasNewAccessToken = setCookies.some((item) =>
-    /^accessToken=/i.test(item),
-  );
-
-  if (!hasNewAccessToken) {
-    throw new Error("Session refresh succeeded without a new accessToken");
-  }
-
+  const setCookies = await refreshSession(cookie);
   const updatedCookie = mergeCookies(cookie, setCookies);
 
   // Повторяем первоначальный запрос только один раз.
