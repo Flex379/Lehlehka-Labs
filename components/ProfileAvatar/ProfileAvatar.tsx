@@ -61,7 +61,11 @@ export default function ProfileAvatar({
     try {
       const data: { avatarUrl: string } = await uploadAvatar(file);
 
-      if (user) setUser({ ...user, avatarUrl: data.avatarUrl });
+      if (user) {
+        setUser({ ...user, avatarUrl: data.avatarUrl });
+      }
+
+      setPreview(data.avatarUrl);
     } catch {
       setPreview(avatarUrl);
       setErrorMessage("Не вдалося завантажити фото. Спробуйте ще раз.");
@@ -79,7 +83,7 @@ export default function ProfileAvatar({
             src={preview}
             alt="Аватар користувача"
             fill
-            unoptimized
+            unoptimized={preview.startsWith("blob:")}
             className={styles.avatarImage}
             loading="eager"
           />
