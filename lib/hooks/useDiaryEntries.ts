@@ -4,21 +4,23 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { deleteDiaryEntry, getDiary } from "@/lib/api/clientApi";
+import {
+  DIARY_PARAMS,
+  DIARY_QUERY_KEY,
+  diaryQueryOptions,
+  getNextDiaryPage,
+} from "@/lib/queries/diary";
 import type { DiaryListResponse } from "@/types/diary";
 import toast from "react-hot-toast";
 
-const DIARY_PARAMS = { limit: 6, sortOrder: "desc" } as const;
-
-export const DIARY_QUERY_KEY = ["diary", DIARY_PARAMS];
-
 export function useDiaryEntries() {
   const query = useInfiniteQuery({
+    ...diaryQueryOptions,
     queryKey: DIARY_QUERY_KEY,
     initialPageParam: 1,
     queryFn: ({ pageParam }): Promise<DiaryListResponse> =>
       getDiary({ ...DIARY_PARAMS, page: pageParam }),
-    getNextPageParam: (lastPage) =>
-      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    getNextPageParam: getNextDiaryPage,
   });
 
   const entries = query.data?.pages.flatMap((page) => page.diaryNotes) ?? [];

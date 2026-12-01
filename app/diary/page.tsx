@@ -1,81 +1,30 @@
-"use client";
-
-import { useState } from "react";
-import GreetingBlock from "@/components/GreetingBlock/GreetingBlock";
-import DiaryList from "@/components/DiaryList/DiaryList";
-import DiaryEntryDetails from "@/components/DiaryEntryDetails/DiaryEntryDetails";
-import AddDiaryEntryModal from "@/components/AddDiaryEntryModal/AddDiaryEntryModal";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getDiary } from "@/lib/api/serverApi";
 import {
-  useDeleteDiaryEntry,
-  useDiaryEntries,
-} from "@/lib/hooks/useDiaryEntries";
-import type { DiaryEntry } from "@/types/diary";
-import styles from "./page.module.css";
-import ConfirmationModal from "@/components/ConfirmationModal/ConfirmationModal";
-import { useAuthStore } from "@/lib/store/authStore";
+  createDiaryQueryClient,
+  DIARY_PARAMS,
+  DIARY_QUERY_KEY,
+  getNextDiaryPage,
+} from "@/lib/queries/diary";
+import type { DiaryListResponse } from "@/types/diary";
+import DiaryPageClient from "./DiaryPageClient";
 
-export default function DiaryPage() {
-  const user = useAuthStore((state) => state.user);
-  const { entries, isLoading, isError } = useDiaryEntries();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [editingEntry, setEditingEntry] = useState<DiaryEntry | null>(null);
-  const [deletingEntry, setDeletingEntry] = useState<DiaryEntry | null>(null);
+export default async function DiaryPage() {
+  const queryClient = createDiaryQueryClient();
 
-  const hasLoadError = isError && entries.length === 0;
-  const selectedEntry =
-    entries.find((entry) => entry._id === selectedId) ?? entries[0] ?? null;
+  await queryClient
+    .infiniteQuery({
+      queryKey: DIARY_QUERY_KEY,
+      initialPageParam: 1,
+      queryFn: ({ pageParam }): Promise<DiaryListResponse> =>
+        getDiary({ ...DIARY_PARAMS, page: pageParam }),
+      getNextPageParam: getNextDiaryPage,
+    })
+    .catch(() => undefined);
 
-  const deleteMutation = useDeleteDiaryEntry();
-
-  const handleDelete = (entry: DiaryEntry) => {
-    setDeletingEntry(entry);
-  };
-
-  const handleConfirmDelete = () => {
-    if (!deletingEntry || deleteMutation.isPending) return;
-
-    deleteMutation.mutate(deletingEntry._id, {
-      onSuccess: () => {
-        setDeletingEntry(null);
-        setSelectedId(null);
-      },
-    });
-  };
   return (
-    <main className={styles.page}>
-      <GreetingBlock greeting={user ? `Вітаємо, ${user.name}!` : "Вітаємо!"} />
-
-      <div className={styles.content}>
-        <div className={styles.listColumn}>
-          <DiaryList onSelectEntry={(entry) => setSelectedId(entry._id)} />
-        </div>
-
-        {!isLoading && !hasLoadError && (
-          <div className={styles.detailsColumn}>
-            <DiaryEntryDetails
-              entry={selectedEntry}
-              onEdit={setEditingEntry}
-              onDelete={handleDelete}
-            />
-          </div>
-        )}
-      </div>
-
-      {editingEntry && (
-        <AddDiaryEntryModal
-          initialEntry={editingEntry}
-          onClose={() => setEditingEntry(null)}
-        />
-      )}
-      {deletingEntry && (
-        <ConfirmationModal
-          title={`Видалити запис «${deletingEntry.title}»?`}
-          confirmButtonText="Видалити"
-          cancelButtonText="Скасувати"
-          onConfirm={handleConfirmDelete}
-          onCancel={() => setDeletingEntry(null)}
-        />
-      )}
-    </main>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <DiaryPageClient />
+    </HydrationBoundary>
   );
 }
