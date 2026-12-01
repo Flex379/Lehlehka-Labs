@@ -1,8 +1,8 @@
 import { api } from "@/lib/api/api";
-import { sessionProxy } from "@/lib/api/sessionProxy";
+import { proxyApiRequest } from "@/lib/api/serverApi";
 
 export async function POST(request: Request) {
-  const response = await sessionProxy(
+  const response = await proxyApiRequest(
     request,
     (cookie) =>
       api.post(

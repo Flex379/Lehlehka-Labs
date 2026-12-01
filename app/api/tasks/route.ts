@@ -1,10 +1,10 @@
 import { api } from "@/lib/api/api";
-import { sessionProxy } from "@/lib/api/sessionProxy";
+import { proxyApiRequest } from "@/lib/api/serverApi";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
 
-  return sessionProxy(
+  return proxyApiRequest(
     request,
     (cookie) =>
       api.get("/tasks", {
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    return sessionProxy(
+    return proxyApiRequest(
       request,
       (cookie) =>
         api.post("/tasks", body, {

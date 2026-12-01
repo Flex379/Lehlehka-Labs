@@ -1,9 +1,10 @@
+import axios from "axios";
+import { parseSetCookie, type SetCookie } from "cookie";
 import { NextRequest, NextResponse } from "next/server";
-import { api } from "@/lib/api/api";
+import { checkServerSession } from "./lib/api/serverApi";
 
 const privateRoutes = ["/journey", "/diary", "/profile"];
-
-const authRoutes = ["/auth/login", "/auth/register"];
+const publicRoutes = ["/auth/login", "/auth/register"];
 
 function matchesRoute(pathname: string, route: string): boolean {
   return (
@@ -11,150 +12,67 @@ function matchesRoute(pathname: string, route: string): boolean {
   );
 }
 
-function isPrivateRoute(pathname: string): boolean {
-  return privateRoutes.some((route) => matchesRoute(pathname, route));
+function hasValue(cookie: SetCookie): cookie is SetCookie & { value: string } {
+  return Boolean(cookie.value);
 }
 
-function isAuthRoute(pathname: string): boolean {
-  return authRoutes.some((route) => matchesRoute(pathname, route));
+function getSetCookies(header: string[] | string | undefined) {
+  const values = Array.isArray(header) ? header : header ? [header] : [];
+  return values.map((value) => parseSetCookie(value)).filter(hasValue);
 }
 
-function isTokenExpired(token?: string): boolean {
-  if (!token) return true;
-
-  try {
-    const payload = token.split(".")[1];
-
-    if (!payload) return true;
-
-    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
-
-    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
-
-    const decoded = JSON.parse(atob(padded));
-
-    if (typeof decoded.exp !== "number") return true;
-
-    return decoded.exp * 1000 <= Date.now() + 30_000;
-  } catch {
-    return true;
-  }
-}
-
-function updateCookieHeader(
-  currentCookies: string,
-  setCookies: string[],
-): string {
-  const cookies = new Map<string, string>();
-
-  currentCookies.split(";").forEach((item) => {
-    const separator = item.indexOf("=");
-
-    if (separator === -1) return;
-
-    const name = item.slice(0, separator).trim();
-    const value = item.slice(separator + 1).trim();
-
-    if (name) cookies.set(name, value);
-  });
-
-  setCookies.forEach((item) => {
-    const pair = item.split(";")[0];
-    const separator = pair.indexOf("=");
-
-    if (separator === -1) return;
-
-    const name = pair.slice(0, separator).trim();
-    const value = pair.slice(separator + 1).trim();
-
-    if (name) cookies.set(name, value);
-  });
-
-  return Array.from(cookies.entries())
-    .map(([name, value]) => `${name}=${value}`)
-    .join("; ");
-}
-
-function clearAuthCookies(response: NextResponse) {
-  response.cookies.delete("accessToken");
-  response.cookies.delete("refreshToken");
-
-  return response;
-}
-
-export default async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const cookieStore = request.cookies;
+  const hasAccessToken = Boolean(cookieStore.get("accessToken")?.value);
+  const hasRefreshToken = Boolean(cookieStore.get("refreshToken")?.value);
+  const isPublicRoute = publicRoutes.some((route) =>
+    matchesRoute(pathname, route),
+  );
+  const isPrivateRoute = privateRoutes.some((route) =>
+    matchesRoute(pathname, route),
+  );
 
-  const isPrivate = isPrivateRoute(pathname);
-  const isAuth = isAuthRoute(pathname);
+  let refreshedCookies: ReturnType<typeof getSetCookies> = [];
 
-  const accessToken = request.cookies.get("accessToken")?.value;
-  const refreshToken = request.cookies.get("refreshToken")?.value;
-
-  let isAuthenticated = Boolean(accessToken && !isTokenExpired(accessToken));
-
-  let refreshedCookies: string[] = [];
-  let shouldClearCookies = false;
-
-  // Access Token отсутствует или истёк — пробуем обновить сессию.
-  if (!isAuthenticated && refreshToken) {
+  if (!hasAccessToken && hasRefreshToken) {
     try {
-      const sessionResponse = await api.get("/auth/session", {
-        headers: {
-          Cookie: request.headers.get("cookie") ?? "",
-        },
-      });
-
-      refreshedCookies = sessionResponse.headers["set-cookie"] ?? [];
-
-      const hasNewAccessToken = refreshedCookies.some((cookie) =>
-        /^accessToken=/i.test(cookie),
+      const sessionResponse = await checkServerSession();
+      const setCookieHeader = sessionResponse.headers["set-cookie"];
+      const parsedCookies = getSetCookies(setCookieHeader);
+      const hasNewAccessToken = parsedCookies.some(
+        ({ name }) => name === "accessToken",
       );
 
-      if (sessionResponse.status === 200 && hasNewAccessToken) {
-        isAuthenticated = true;
-      } else {
-        shouldClearCookies = true;
+      if (!hasNewAccessToken) {
+        throw new Error("Session refresh did not return an accessToken cookie");
+      }
+
+      refreshedCookies = parsedCookies;
+
+      for (const cookie of refreshedCookies) {
+        cookieStore.set(cookie.name, cookie.value);
       }
     } catch (error) {
-      console.error("Proxy session refresh failed:", {
-        status: (error as { response?: { status?: number } })?.response?.status,
+      console.error("Не вдалося оновити сесію в proxy:", {
+        status: axios.isAxiosError(error) ? error.response?.status : undefined,
       });
-
-      const status = (error as { response?: { status?: number } })?.response
-        ?.status;
-
-      if (status === 401 || status === 403) {
-        shouldClearCookies = true;
-      }
     }
   }
 
-  if (!accessToken && !refreshToken) {
-    shouldClearCookies = false;
-  }
-
+  const isAuthenticated =
+    hasAccessToken ||
+    refreshedCookies.some(({ name }) => name === "accessToken");
   let response: NextResponse;
 
-  if (isPrivate && !isAuthenticated) {
-    const loginUrl = new URL("/auth/login", request.url);
-    loginUrl.searchParams.set("from", pathname);
-
-    response = NextResponse.redirect(loginUrl);
-  } else if (isAuth && isAuthenticated) {
+  if (isPrivateRoute && !isAuthenticated) {
+    response = NextResponse.redirect(new URL("/auth/login", request.url));
+  } else if (isPublicRoute && isAuthenticated) {
     response = NextResponse.redirect(new URL("/", request.url));
   } else {
-    if (refreshedCookies.length > 0) {
+    if (refreshedCookies.length) {
       const requestHeaders = new Headers(request.headers);
-
-      requestHeaders.set(
-        "Cookie",
-        updateCookieHeader(
-          request.headers.get("cookie") ?? "",
-          refreshedCookies,
-        ),
-      );
-
+      requestHeaders.set("Cookie", cookieStore.toString());
       response = NextResponse.next({
         request: {
           headers: requestHeaders,
@@ -165,12 +83,8 @@ export default async function proxy(request: NextRequest) {
     }
   }
 
-  refreshedCookies.forEach((cookie) => {
-    response.headers.append("Set-Cookie", cookie);
-  });
-
-  if (shouldClearCookies) {
-    clearAuthCookies(response);
+  for (const cookie of refreshedCookies) {
+    response.cookies.set(cookie);
   }
 
   return response;

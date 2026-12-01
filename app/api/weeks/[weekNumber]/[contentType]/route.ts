@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { api } from "@/lib/api/api";
-import { sessionProxy } from "@/lib/api/sessionProxy";
+import { proxyApiRequest } from "@/lib/api/serverApi";
 
 interface RouteContext {
   params: Promise<{ weekNumber: string; contentType: string }>;
@@ -19,7 +19,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     return NextResponse.json({ message: "Invalid week request" }, { status: 400 });
   }
 
-  return sessionProxy(
+  return proxyApiRequest(
     request,
     (cookie) =>
       api.get(`/weeks/${week}/${contentType}`, {

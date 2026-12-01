@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { api } from "@/lib/api/api";
-import { sessionProxy } from "@/lib/api/sessionProxy";
+import { proxyApiRequest } from "@/lib/api/serverApi";
 
 export async function GET(request: Request) {
-  return sessionProxy(
+  return proxyApiRequest(
     request,
     (cookie) =>
       api.get("/users/current", {
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const body = await request.json();
-    return sessionProxy(
+    return proxyApiRequest(
       request,
       (cookie) =>
         api.patch("/users/current", body, {
