@@ -66,3 +66,31 @@
     overflow-y: auto;
   }
 }
+
+@supports not selector(::-webkit-scrollbar) {
+  .items {
+    scrollbar-color: var(--color-scheme-accent) var(--color-neutral-light);
+    scrollbar-width: thin;
+  }
+}
+
+.items::-webkit-scrollbar {
+  width: 10px;
+}
+
+.items::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    transparent 1px,
+    var(--color-neutral-light) 1px 9px,
+    transparent 9px
+  );
+}
+
+.items::-webkit-scrollbar-thumb {
+  min-height: 56px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-scheme-accent);
+}
