@@ -113,6 +113,6 @@ export const getMomWeek = async (weekNumber: number) => {
 };
 
 export const getEmotions = async (params?: GetEmotionsParams) => {
-  const response = await api.get("/emotions", { params });
+  const response = await proxyApi.get("/emotions", { params });
   return response.data;
 };
