@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-
 import { api } from "@/lib/api/api";
-import { sessionProxy } from "@/lib/api/sessionProxy";
+import { proxyApiRequest } from "@/lib/api/serverApi";
 
 type RouteContext = {
   params: Promise<{ noteId: string }>;
@@ -12,7 +11,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const { noteId } = await context.params;
     const body = await request.json();
 
-    return sessionProxy(
+    return proxyApiRequest(
       request,
       (cookie) =>
         api.patch(`/diary/${encodeURIComponent(noteId)}`, body, {
@@ -31,7 +30,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 export async function DELETE(request: Request, context: RouteContext) {
   const { noteId } = await context.params;
 
-  return sessionProxy(
+  return proxyApiRequest(
     request,
     (cookie) =>
       api.delete(`/diary/${encodeURIComponent(noteId)}`, {

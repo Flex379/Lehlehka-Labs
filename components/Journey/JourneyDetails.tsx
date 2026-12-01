@@ -116,7 +116,8 @@ export default function JourneyDetails({ weekNumber }: JourneyDetailsProps) {
 }
 
 function BabyContent({ data }: { data: BabyWeekResponse }) {
-  const rawAnalogy = data.analogy?.trim() ?? "";
+  const rawAnalogy =
+    typeof data.analogy === "string" ? data.analogy.trim() : "";
   const isAnalogyMissing = rawAnalogy === "Наразі аналогія відсутня";
   const analogy = rawAnalogy
     .replace(/^Ваш малюк зараз .*?\sз\s+/i, "")
