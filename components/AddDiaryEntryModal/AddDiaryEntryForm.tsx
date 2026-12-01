@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import * as Yup from "yup";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { toast } from "react-hot-toast";
 import { getEmotions } from "@/lib/api/clientApi";
 import type { DiaryEntry } from "@/types/diary";
 import styles from "./AddDiaryEntryModal.module.css";
@@ -30,6 +31,7 @@ interface EmotionPage {
 }
 
 const EMOTIONS_PAGE_SIZE = 10;
+const MAX_SELECTED_EMOTIONS = 12;
 
 export interface DiaryEntryFormValues {
   title: string;
@@ -48,6 +50,7 @@ const validationSchema = Yup.object({
   emotions: Yup.array()
     .of(Yup.string().required())
     .min(1, "Оберіть щонайменше одну категорію.")
+    .max(MAX_SELECTED_EMOTIONS, "Можна обрати максимум 12 категорій.")
     .required("Оберіть категорії."),
   description: Yup.string().trim().required("Введіть текст запису."),
 });
@@ -62,6 +65,7 @@ export default function AddDiaryEntryForm({
   const emotionDropdownRef = useRef<HTMLDivElement>(null);
   const emotionMenuRef = useRef<HTMLDivElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+
   const titleId = `${id}-title`;
   const emotionsId = `${id}-emotions`;
   const emotionMenuId = `${id}-emotion-menu`;
@@ -80,6 +84,7 @@ export default function AddDiaryEntryForm({
     };
 
     document.addEventListener("pointerdown", handleOutsidePointerDown);
+
     return () =>
       document.removeEventListener("pointerdown", handleOutsidePointerDown);
   }, [isEmotionMenuOpen]);
@@ -92,16 +97,19 @@ export default function AddDiaryEntryForm({
         page: pageParam,
         limit: EMOTIONS_PAGE_SIZE,
       })) as EmotionApiResponse;
+
       const emotions = Array.isArray(response)
         ? response
-        : response.emotions ?? response.tasks ?? [];
+        : (response.emotions ?? response.tasks ?? []);
 
       return {
         emotions: emotions.map(({ _id, name, title }) => ({
           _id,
           title: title ?? name ?? "",
         })),
-        page: Array.isArray(response) ? pageParam : response.page ?? pageParam,
+        page: Array.isArray(response)
+          ? pageParam
+          : (response.page ?? pageParam),
         totalPages: Array.isArray(response) ? undefined : response.totalPages,
       };
     },
@@ -151,6 +159,7 @@ export default function AddDiaryEntryForm({
     );
 
     observer.observe(target);
+
     return () => observer.disconnect();
   }, [
     fetchNextPage,
@@ -182,16 +191,23 @@ export default function AddDiaryEntryForm({
             description: values.description.trim(),
           });
         } catch {
+          // Ошибку сохранения обрабатывает родительский компонент.
         } finally {
           setSubmitting(false);
         }
       }}
     >
-      {({ errors, touched, isSubmitting, values }) => {
+      {({ errors, touched, isSubmitting, values, setFieldValue }) => {
         const isBusy = isSubmitting || isSaving;
+
         const emotions =
           emotionsQuery.data?.pages.flatMap((page) => page.emotions) ?? [];
-        const availableEmotions = [...(initialEntry?.emotions ?? []), ...emotions];
+
+        const availableEmotions = [
+          ...(initialEntry?.emotions ?? []),
+          ...emotions,
+        ];
+
         const selectedEmotions = availableEmotions.filter(
           (emotion, index) =>
             values.emotions.includes(emotion._id) &&
@@ -199,10 +215,24 @@ export default function AddDiaryEntryForm({
               index,
         );
 
+        const handleEmotionChange = (emotionId: string, isChecked: boolean) => {
+          if (isChecked && values.emotions.length >= MAX_SELECTED_EMOTIONS) {
+            toast.error("Ви не можете вибрати більше 12 категорій");
+            return;
+          }
+
+          const nextEmotions = isChecked
+            ? [...values.emotions, emotionId]
+            : values.emotions.filter((id) => id !== emotionId);
+
+          void setFieldValue("emotions", nextEmotions);
+        };
+
         return (
           <Form className={styles.form} noValidate>
             <div className={styles.field}>
               <label htmlFor={titleId}>Заголовок</label>
+
               <Field
                 id={titleId}
                 name="title"
@@ -214,6 +244,7 @@ export default function AddDiaryEntryForm({
                   touched.title && errors.title ? `${titleId}-error` : undefined
                 }
               />
+
               <ErrorMessage
                 name="title"
                 component="p"
@@ -224,6 +255,7 @@ export default function AddDiaryEntryForm({
 
             <fieldset className={styles.fieldset}>
               <legend id={emotionsId}>Категорії</legend>
+
               <div className={styles.dropdown} ref={emotionDropdownRef}>
                 <button
                   type="button"
@@ -231,14 +263,16 @@ export default function AddDiaryEntryForm({
                   aria-expanded={isEmotionMenuOpen}
                   aria-controls={emotionMenuId}
                   aria-labelledby={emotionsId}
-                  aria-invalid={Boolean(touched.emotions && errors.emotions)}
                   onClick={() => setIsEmotionMenuOpen((open) => !open)}
                   disabled={isBusy || emotionsQuery.isPending}
                 >
                   <span className={styles.selectedEmotions}>
                     {selectedEmotions.length > 0
                       ? selectedEmotions.map((emotion) => (
-                          <span className={styles.selectedEmotion} key={emotion._id}>
+                          <span
+                            className={styles.selectedEmotion}
+                            key={emotion._id}
+                          >
                             {emotion.title}
                           </span>
                         ))
@@ -246,6 +280,7 @@ export default function AddDiaryEntryForm({
                         ? "Завантаження категорій..."
                         : "Оберіть категорії"}
                   </span>
+
                   <svg
                     className={styles.chevron}
                     width="18"
@@ -269,14 +304,25 @@ export default function AddDiaryEntryForm({
                           key={emotion._id}
                           className={styles.emotionOption}
                         >
-                          <Field
+                          <input
                             type="checkbox"
                             name="emotions"
                             value={emotion._id}
                             className={styles.emotionCheckbox}
+                            checked={values.emotions.includes(emotion._id)}
                             disabled={isBusy}
+                            onChange={(event) =>
+                              handleEmotionChange(
+                                emotion._id,
+                                event.target.checked,
+                              )
+                            }
                           />
-                          <span className={styles.checkboxBox} aria-hidden="true">
+
+                          <span
+                            className={styles.checkboxBox}
+                            aria-hidden="true"
+                          >
                             <svg
                               className={styles.checkmark}
                               viewBox="0 0 18 18"
@@ -284,12 +330,14 @@ export default function AddDiaryEntryForm({
                               <path d="m4 9 3.2 3.2L14 5.5" />
                             </svg>
                           </span>
+
                           <span>{emotion.title}</span>
                         </label>
                       ))
                     ) : (
                       <p className={styles.hint}>Немає доступних категорій.</p>
                     )}
+
                     {hasNextPage && !isFetchNextPageError && (
                       <div
                         ref={loadMoreRef}
@@ -297,16 +345,20 @@ export default function AddDiaryEntryForm({
                         aria-hidden="true"
                       />
                     )}
+
                     {isFetchingNextPage && (
                       <p className={styles.hint} role="status">
                         Завантаження категорій...
                       </p>
                     )}
+
                     {isFetchNextPageError && (
                       <button
                         type="button"
                         className={styles.loadMoreButton}
-                        onClick={() => void fetchNextPage({ cancelRefetch: false })}
+                        onClick={() =>
+                          void fetchNextPage({ cancelRefetch: false })
+                        }
                       >
                         Не вдалося завантажити. Спробувати ще раз
                       </button>
@@ -314,11 +366,13 @@ export default function AddDiaryEntryForm({
                   </div>
                 )}
               </div>
+
               {emotionsQuery.isLoadingError && (
                 <p className={styles.error} role="alert">
                   Не вдалося завантажити категорії.
                 </p>
               )}
+
               {touched.emotions && typeof errors.emotions === "string" && (
                 <p className={styles.error} role="alert">
                   {errors.emotions}
@@ -328,6 +382,7 @@ export default function AddDiaryEntryForm({
 
             <div className={styles.field}>
               <label htmlFor={descriptionId}>Запис</label>
+
               <Field
                 as="textarea"
                 id={descriptionId}
@@ -344,6 +399,7 @@ export default function AddDiaryEntryForm({
                     : undefined
                 }
               />
+
               <ErrorMessage
                 name="description"
                 component="p"

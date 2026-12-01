@@ -188,6 +188,7 @@ export default function OnboardingForm() {
             alt="Lehlehka"
             width={105}
             height={45}
+            loading="eager"
           />
         </Link>
 

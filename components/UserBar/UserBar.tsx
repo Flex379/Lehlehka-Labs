@@ -48,6 +48,7 @@ const UserBar = () => {
           alt={user.name}
           width={40}
           height={40}
+          loading="eager"
         />
 
         <div className={css.info}>
