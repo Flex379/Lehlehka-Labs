@@ -27,8 +27,11 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     const isAuthPage =
       pathname === "/auth/login" || pathname === "/auth/register";
 
-    // На страницах входа и регистрации не проверяем токены.
-    if (isAuthPage) return;
+    // На страницах входа и регистрации не проверяем авторизацию.
+    if (isAuthPage) {
+      setAuthChecked();
+      return;
+    }
 
     const initializeAuth = async () => {
       try {
@@ -40,11 +43,16 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       } catch (error) {
         if (!isMounted) return;
 
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
+        // Пользователь не авторизован.
+        if (
+          axios.isAxiosError(error) &&
+          (error.response?.status === 401 || error.response?.status === 403)
+        ) {
           clearIsAuthenticated();
           return;
         }
 
+        // Остальные ошибки.
         console.error("Auth initialization failed:", error);
         setAuthChecked();
       }
