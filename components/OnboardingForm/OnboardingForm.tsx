@@ -152,6 +152,7 @@ export default function OnboardingForm() {
   const setUser = useAuthStore((state) => state.setUser);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
+  const displayedAvatar = avatarPreview || user?.avatarUrl || null;
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   const id = useId();
@@ -235,9 +236,9 @@ export default function OnboardingForm() {
               <Form className={css.form}>
                 <div className={css.avatarWrapper}>
                   <div className={css.avatarPlaceholder}>
-                    {avatarPreview ? (
+                    {displayedAvatar ? (
                       <Image
-                        src={avatarPreview}
+                        src={displayedAvatar}
                         alt="Попередній перегляд аватара"
                         width={164}
                         height={164}
