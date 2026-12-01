@@ -84,7 +84,11 @@ export default function JourneyWeekPageClient({
 
   return (
     <main className={styles.page}>
-      <GreetingBlock greeting={user ? `Вітаємо, ${user.name}!` : "Вітаємо!"} />
+      <div className={styles.greeting}>
+        <GreetingBlock
+          greeting={user ? `Вітаємо, ${user.name}!` : "Вітаємо!"}
+        />
+      </div>
       <WeekSelector
         currentWeek={greetingQuery.data.curWeekToPregnant}
         selectedWeek={weekNumber}

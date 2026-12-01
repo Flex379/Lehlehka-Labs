@@ -8,6 +8,12 @@
   padding: 24px 20px;
 }
 
+.greeting {
+  width: 100%;
+  max-width: 1064px;
+  margin-inline: auto;
+}
+
 .status {
   padding: 48px 16px;
   color: var(--color-neutral-dark);
