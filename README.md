@@ -1,10 +1,8 @@
 # Lehlehka Labs
 
-A web application designed to support expectant mothers throughout
-pregnancy by bringing useful pregnancy-related information and everyday
-organization tools together in one place.
+A web application designed to support expectant mothers throughout pregnancy by bringing pregnancy-related information and everyday organization tools together in one place.
 
-**Live Demo:** https://lehlehka-labs.vercel.app/\
+**Live Demo:** https://lehlehka-labs.vercel.app/  
 **Repository:** https://github.com/Flex379/Lehlehka-Labs
 
 ---
@@ -15,153 +13,121 @@ organization tools together in one place.
 - [Key Features](#key-features)
 - [Tech Stack](#tech-stack)
 - [Application Architecture](#application-architecture)
-- [State Management and Data
-  Fetching](#state-management-and-data-fetching)
+- [State Management](#state-management)
+- [API Integration](#api-integration)
 - [Forms and Validation](#forms-and-validation)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Available Scripts](#available-scripts)
 - [Project Structure](#project-structure)
 - [Development Workflow](#development-workflow)
-- [My Role and Contributions](#my-role-and-contributions)
-- [Team Collaboration](#team-collaboration)
+- [Deployment](#deployment)
 
 ---
 
 ## About the Project
 
-Lehlehka Labs is a team-developed web application focused on making the
-pregnancy journey more organized and convenient. The application brings
-together features intended to help users manage personal information,
-follow pregnancy-related content, and keep important everyday
-information in one place.
+Lehlehka Labs is a web application focused on making the pregnancy journey more organized and convenient. It brings together user-focused features and pregnancy-related content in a single interface.
 
-The project was built as part of a collaborative development process.
-The team worked with a modern React and Next.js stack, integrated the
-frontend with a REST API, and organized the codebase around reusable
-components and separated application responsibilities.
+The application is built with Next.js, React, and TypeScript. It communicates with a backend through a REST API and uses dedicated tools for server-state management, client-side state, form handling, and validation.
+
+The codebase is organized around reusable UI components and separated application responsibilities to support maintainability and further development.
 
 ## Key Features
 
 The application includes the following functional areas:
 
-- **User authentication** --- registration, login, and access to
-  authenticated areas.
-- **User profile** --- a personal area for viewing and managing
-  profile information.
-- **Onboarding** --- an initial setup flow that helps new users
-  provide the information needed to personalize their experience.
-- **Pregnancy-related content** --- informational content and
-  application sections designed around the pregnancy journey.
-- **Personalized experience** --- user-specific information made
-  available through authenticated application flows.
+- **User authentication** — registration, login, and access to authenticated areas.
+- **User profile** — a personal area for viewing and managing profile information.
+- **Onboarding** — an initial setup flow for collecting the information needed to configure a user's experience.
+- **Pregnancy-related content** — informational content and application sections focused on the pregnancy journey.
+- **Personalized experience** — user-specific information made available through authenticated application flows.
 
-> The exact feature set may evolve as the application is developed. Some
-> functionality may require a valid account or backend availability.
+> The available functionality may evolve as the application is developed. Some features may require a valid account and an available backend service.
 
 ## Tech Stack
 
 ### Core
 
-- **[Next.js](https://nextjs.org/)** --- React framework using the App
-  Router.
-- **[React](https://react.dev/)** --- component-based user interface
-  development.
-- **[TypeScript](https://www.typescriptlang.org/)** --- static typing
-  and improved maintainability.
+- **[Next.js](https://nextjs.org/)** — React framework using the App Router.
+- **[React](https://react.dev/)** — component-based user interface development.
+- **[TypeScript](https://www.typescriptlang.org/)** — static typing and improved maintainability.
 
-### Data and State Management
+### State Management and Data Fetching
 
-- **[TanStack Query](https://tanstack.com/query/latest)** ---
-  server-state management, asynchronous data fetching, caching, and
-  synchronization.
-- **[Zustand](https://zustand.docs.pmnd.rs/)** --- lightweight
-  client-side state management.
-- **[Axios](https://axios-http.com/)** --- HTTP client for
-  communication with the backend REST API.
+- **[TanStack Query](https://tanstack.com/query/latest)** — asynchronous server-state management, caching, and synchronization.
+- **[Zustand](https://zustand.docs.pmnd.rs/)** — lightweight client-side state management.
+- **[Axios](https://axios-http.com/)** — HTTP client for communication with the backend REST API.
 
 ### Forms and Validation
 
-- **[Formik](https://formik.org/)** --- form state management.
-- **[Yup](https://github.com/jquense/yup)** --- schema-based form
-  validation.
+- **[Formik](https://formik.org/)** — form state management and submission handling.
+- **[Yup](https://github.com/jquense/yup)** — schema-based validation.
 
 ### UI and Styling
 
-- **CSS Modules** --- component-scoped styling.
-- **[Swiper](https://swiperjs.com/)** --- touch-friendly sliders and
-  carousels.
-- **[React Day Picker](https://react-day-picker.js.org/)** --- date
-  selection interfaces.
-- **[React Hot Toast](https://react-hot-toast.com/)** --- user
-  feedback and notifications.
+- **CSS Modules** — component-scoped styling.
+- **[Swiper](https://swiperjs.com/)** — touch-friendly sliders and carousels.
+- **[React Day Picker](https://react-day-picker.js.org/)** — date selection interfaces.
+- **[React Hot Toast](https://react-hot-toast.com/)** — toast notifications and user feedback.
 
-### Development and Collaboration
+### Development Tools and Services
 
-- **Git and GitHub** --- version control and code collaboration.
-- **Vercel** --- deployment and hosting.
-- **Figma** --- interface design and design handoff.
-- **Swagger / OpenAPI** --- API documentation and endpoint reference.
-- **Trello** --- task organization and team coordination.
+- **Git and GitHub** — version control and source-code collaboration.
+- **[Vercel](https://vercel.com/)** — application hosting and deployment.
+- **[Figma](https://www.figma.com/)** — interface design and design handoff.
+- **[Swagger / OpenAPI](https://swagger.io/)** — API documentation.
+- **[Trello](https://trello.com/)** — task organization and project coordination.
 
 ## Application Architecture
 
-The application is built with the **Next.js App Router**. Routes,
-layouts, and page-level UI are organized within the `app/` directory.
+The application uses the **Next.js App Router** to organize routes, layouts, and page-level UI.
 
-The frontend communicates with the backend through HTTP requests to a
-REST API. API communication is kept separate from presentation
-components where appropriate, making it easier to maintain and reuse
-request logic.
+The frontend communicates with the backend through a REST API. API request logic is separated from presentation where appropriate, helping keep components focused on rendering and user interaction.
 
-The application uses two complementary state-management approaches:
+The application separates different types of state:
 
-- **Server state** is handled with TanStack Query. It is suitable for
-  asynchronous data, caching, loading states, and keeping data
-  synchronized with the backend.
-- **Client state** is handled with Zustand when state needs to be
-  shared across client-side components or preserved during user
-  interactions.
+- **Server state** is managed with TanStack Query. It represents data retrieved from the backend and supports caching, loading and error states, and synchronization.
+- **Client state** is managed with Zustand. It is intended for UI and application state that needs to be shared between client-side components.
 
-This separation helps keep remote API data and local interface state
-independent.
+This separation helps avoid mixing remote API data with local interface state.
 
-## State Management and Data Fetching
+## State Management
 
 ### TanStack Query
 
-TanStack Query is used for managing data received from the backend. It
-provides a consistent approach to:
+TanStack Query is used to manage asynchronous data received from the backend. Its responsibilities include:
 
 - Fetching remote data.
 - Caching query results.
 - Tracking loading and error states.
 - Updating or invalidating cached data after relevant operations.
-- Keeping server data synchronized across the interface.
+- Keeping server data synchronized with the interface.
 
 ### Zustand
 
-Zustand is used for client-side state that does not need to be managed
-as remote server data. It provides lightweight shared stores and allows
-components to access or update shared state without extensive prop
-drilling.
+Zustand provides lightweight shared client-side state. It allows components to read and update shared state without passing props through multiple component levels.
 
-### Axios
+It is suitable for state that belongs to the client interface rather than data that should be fetched and synchronized with the backend.
 
-Axios is used as the HTTP client for REST API communication. Keeping API
-request logic in dedicated modules helps separate networking concerns
-from UI components.
+## API Integration
+
+The application uses **Axios** to send HTTP requests to the backend REST API.
+
+Keeping API communication in dedicated modules helps separate networking logic from UI components and makes request functions easier to reuse.
+
+The API integration is based on the backend contract and its API documentation. Requests that require authentication must use the authentication mechanism configured by the application.
+
+For endpoint details, request parameters, and response schemas, refer to the project's API documentation supplied by the backend team.
 
 ## Forms and Validation
 
-Formik and Yup are used together to manage forms and validate user
-input.
+Formik and Yup are used together to manage forms and validate user input.
 
-- Formik handles form values, submission, and validation integration.
-- Yup defines validation schemas and validation rules.
+- **Formik** manages form values, submission, and form state.
+- **Yup** defines validation schemas and validation rules.
 
-This approach helps keep form behavior predictable and validation rules
-reusable.
+Using a validation schema helps keep form rules structured and consistent.
 
 ## Getting Started
 
@@ -171,104 +137,78 @@ Follow these steps to run the project locally.
 
 Make sure the following tools are installed:
 
-- [Node.js](https://nodejs.org/) --- use a version compatible with the
-  project dependencies.
-- npm --- included with Node.js.
+- [Node.js](https://nodejs.org/) — use a version compatible with the project dependencies.
+- npm — included with Node.js.
 - Git.
 
 ### Installation
 
-1.  Clone the repository:
+1. Clone the repository:
 
-    ```bash
-    git clone https://github.com/Flex379/Lehlehka-Labs.git
-    ```
+   ```bash
+   git clone https://github.com/Flex379/Lehlehka-Labs.git
+   ```
 
-2.  Navigate to the project directory:
+2. Navigate to the project directory:
 
-    ```bash
-    cd Lehlehka-Labs
-    ```
+   ```bash
+   cd Lehlehka-Labs
+   ```
 
-3.  Install dependencies:
+3. Install dependencies:
 
-    ```bash
-    npm install
-    ```
+   ```bash
+   npm install
+   ```
 
-4.  Create the environment file:
+4. Create an `.env.local` file in the project root.
 
-    ```bash
-    touch .env.local
-    ```
+   On Windows, create the file manually if the `touch` command is unavailable.
 
-    On Windows, you can create `.env.local` manually in the project
-    root.
+5. Add the environment variables required by the backend and application configuration. See [Environment Variables](#environment-variables).
 
-5.  Add the environment variables supplied by the project team or
-    backend documentation. See [Environment
-    Variables](#environment-variables).
+6. Start the development server:
 
-6.  Start the development server:
+   ```bash
+   npm run dev
+   ```
 
-    ```bash
-    npm run dev
-    ```
-
-7.  Open <http://localhost:3000> in your browser.
+7. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Environment Variables
 
-The application may require environment variables to connect to the
-backend and configure API access.
+The application may require environment variables to connect to the backend and configure API access.
 
-Create a `.env.local` file in the root directory and add the variable
-names and values provided by the project maintainers.
+Create an `.env.local` file in the root directory and add the variable names and values provided by the project configuration or backend documentation.
 
-Example structure:
+Example:
 
 ```env
-# Add the environment variables required by the project here.
-# Use the exact names and values supplied by the team.
+# Add the environment variables required by the application.
+# Use the exact names and values specified by the project configuration.
 ```
 
 **Important:**
 
-- Do not commit `.env.local` or other files containing secrets.
+- Do not commit `.env.local` or files containing secrets.
 - Do not expose private backend credentials in client-side variables.
-- Variables prefixed with `NEXT_PUBLIC_` are exposed to the browser
-  and must never contain secrets.
-- For deployment, configure the required variables in the hosting
-  provider's environment settings.
+- Variables prefixed with `NEXT_PUBLIC_` are exposed to the browser and must not contain private secrets.
+- For deployment, configure the required variables in the hosting provider's environment settings.
 
-The exact variable names are intentionally not listed here because they
-must match the current backend and project configuration.
+The exact variable names are not listed here because they should match the current application and backend configuration.
 
 ## Available Scripts
 
----
-
-Command Description
-
----
-
-`npm run dev` Starts the Next.js development
-server.
-
-`npm run build` Creates an optimized production
-build.
-
-`npm run start` Starts the production server. Run
-after building the application.
-
-`npm run lint` Runs ESLint to check the codebase.
-
----
+| Command         | Description                                                       |
+| --------------- | ----------------------------------------------------------------- |
+| `npm run dev`   | Starts the Next.js development server.                            |
+| `npm run build` | Creates an optimized production build.                            |
+| `npm run start` | Starts the production server. Run after building the application. |
+| `npm run lint`  | Runs ESLint to check the codebase.                                |
 
 ## Project Structure
 
-The project follows the Next.js App Router convention. The main
-directories are organized by responsibility.
+The project follows the Next.js App Router convention. The main directories are organized by responsibility.
 
 ```text
 Lehlehka-Labs/
@@ -281,62 +221,36 @@ Lehlehka-Labs/
 └── tsconfig.json         # TypeScript configuration
 ```
 
-Additional directories and files may be present depending on the current
-implementation. Refer to the repository for the complete and up-to-date
-structure.
+Additional directories and files may be present depending on the current implementation. Refer to the repository for the complete and up-to-date structure.
 
 ## Development Workflow
 
-The project is developed collaboratively using Git and GitHub.
+The project uses Git and GitHub for version control and collaborative development.
 
-The general workflow includes:
+A typical development workflow includes:
 
-1.  Tasks are discussed and divided among team members.
-2.  Developers work on separate branches.
-3.  Changes are committed and pushed to GitHub.
-4.  Pull Requests are opened for review.
-5.  Code is reviewed before changes are merged into the shared branch.
-6.  The application is checked through the development or deployment
-    environment.
+1. A task is selected and clarified.
+2. A dedicated branch is created for the change.
+3. The implementation is committed and pushed to GitHub.
+4. A Pull Request is opened for discussion and review.
+5. Changes are reviewed before being merged into the shared branch.
+6. The application is checked in the development or deployment environment.
 
-This workflow helps reduce integration issues and encourages consistent
-code quality.
+This workflow supports parallel development and helps maintain consistency across the codebase.
 
-## My Role and Contributions
+## Deployment
 
-**Role:** Team Lead\
-**Team size:** 8 developers
+The application is deployed using **Vercel**.
 
-As a Team Lead, I contributed to both the technical implementation and
-the team's development workflow.
+To configure a deployment:
 
-My responsibilities and contributions included:
+1. Import the GitHub repository into Vercel.
+2. Configure the required environment variables in the project's Vercel settings.
+3. Select the appropriate framework and build settings. Vercel generally detects Next.js automatically.
+4. Deploy the application.
+5. Check the deployment logs and verify the application after deployment.
 
-- **Profile page** --- independently developed the user profile
-  interface and its related functionality.
-- **Onboarding flow** --- implemented the onboarding pages and the
-  initial user setup experience.
-- **Routing** --- worked on application routing and navigation logic.
-- **Authentication** --- contributed to the application's
-  authentication flow and related logic.
-- **Code review** --- reviewed 60+ Pull Requests, helping maintain
-  code quality and consistency across the codebase.
-- **Team coordination** --- supported the Scrum Master with task
-  coordination and communication within the development team.
-
-This role provided practical experience in building production-oriented
-frontend features, collaborating through Pull Requests, reviewing
-teammates' code, and coordinating development in a team environment.
-
-## Team Collaboration
-
-Lehlehka Labs was developed by a team of eight. The project involved
-coordinating parallel tasks, integrating contributions from multiple
-developers, and maintaining a shared codebase.
-
-GitHub Pull Requests were used to discuss and review changes. Figma was
-used as the design reference, while API documentation helped the
-frontend team integrate with backend functionality.
+For production deployments, ensure that all required environment variables are configured for the Production environment.
 
 ---
 
